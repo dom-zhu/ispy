@@ -1,0 +1,15 @@
+{
+  "compatibility_date": "2026-10-01",
+  "saves_kv": "33591002294e4146b55a0bf7e156b4dc",
+  "pages": [
+    "index.html",
+    "scummvm.html",
+    "manifest.json"
+  ],
+  "headers": "/data/*\n  Cache-Control: public, max-age=604800\n/thumbs/*\n  Cache-Control: public, max-age=86400\n",
+  "run_worker_first": [
+    "/api/*",
+    "/data/games/ispyfantasy/DATA/CASTS/BHP.cxt",
+    "/data/games/ispyspooky/DATA/CASTS/BHP.cxt"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "ispy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "node tools/deploy.mjs",
+    "build": "node tools/build.mjs",
+    "live-manifest": "node tools/live_manifest.mjs",
+    "serve": "node tools/serve.mjs 8080"
+  },
+  "devDependencies": {
+    "blake3-wasm": "^2.1.5",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "mpg123-decoder": "^1.0.3"
+  }
+}

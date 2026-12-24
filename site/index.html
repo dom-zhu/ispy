@@ -1,0 +1,362 @@
+<!doctype html>
+<!-- site/index.html: the homepage at "/". tools/webbuild.sh copies it to web/index.html and replaces [{"id": "ispytreasure", "name": "I Spy Treasure Hunt", "tagline": "Search a seaside town for hidden treasure.", "thumb": "thumbs/ispytreasure.png?v=821a0272"}, {"id": "ispyspooky", "name": "I Spy Spooky Mansion Deluxe", "tagline": "Explore a haunted house full of riddles.", "thumb": "thumbs/ispyspooky.png?v=911aca44"}, {"id": "ispyfantasy", "name": "I Spy Fantasy", "tagline": "Find hidden things in a land of make-believe.", "thumb": "thumbs/ispyfantasy.png?v=d7812b97"}, {"id": "ispymystery", "name": "I Spy Mystery", "tagline": "Solve picture riddles to crack the case.", "thumb": "thumbs/ispymystery.png?v=093e7efd"}]
+     with [{id, name, tagline, theme, thumb|null}] (thumb only when work/games/<id>.png exists).
+     "Login" is a name only (no password): it's stored in localStorage ("ispyUser") and the player
+     (scummvm.html, tools/weblauncher.html) loads and syncs that name's saves through /api/saves/<name>. -->
+<html lang=en>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>I Spy Games</title>
+<meta name=description content="Pick an I Spy game and play in your browser.">
+<meta name=theme-color content="#1f3a5a">
+<link rel=icon href="favicon.svg" type="image/svg+xml">
+<link rel=manifest href="/manifest.json">
+<link rel=apple-touch-icon href="/icon-180.png">
+<meta name=apple-mobile-web-app-capable content=yes>
+<meta name=mobile-web-app-capable content=yes>
+<meta name=apple-mobile-web-app-title content="I Spy">
+<meta name=apple-mobile-web-app-status-bar-style content=black-translucent>
+<style>
+:root{
+  --ink:#3b2a12; --ink-soft:#6d5631; --paper:#fbf1d6; --paper-2:#f3e2b5; --edge:#d9bf7f;
+  --gold:#f6c945; --gold-deep:#d99a1e; --sky:#1f3a5a; --sky-2:#2f5b86; --red:#d9534a; --leaf:#4f9a5a;
+  --card:#fffaf0; --shadow:0 2px 0 #c9a85d, 0 10px 24px rgba(40,25,5,.25);
+  --round:"Fredoka","Baloo 2",ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--sky);color:var(--ink);font:17px/1.45 var(--round);-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(circle at 15% 10%,rgba(255,255,255,.12) 0 2px,transparent 3px),
+    radial-gradient(circle at 70% 30%,rgba(255,255,255,.10) 0 1.5px,transparent 2.5px),
+    radial-gradient(circle at 40% 80%,rgba(255,255,255,.08) 0 2px,transparent 3px),
+    linear-gradient(180deg,var(--sky) 0%,var(--sky-2) 100%);
+  background-size:180px 180px,240px 240px,300px 300px,100% 100%;background-attachment:fixed}
+[hidden]{display:none!important}
+.wrap{max-width:1040px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+header{text-align:center;color:var(--paper);margin:8px 0 26px}
+.logo{display:inline-flex;align-items:center;gap:14px;text-decoration:none;color:inherit}
+.logo svg{width:66px;height:66px;flex:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
+.logo h1{margin:0;font-size:clamp(40px,9vw,64px);line-height:1;letter-spacing:.04em;font-weight:800;color:var(--gold);
+  text-shadow:0 3px 0 var(--gold-deep),0 6px 0 rgba(0,0,0,.25)}
+.logo h1 span{color:#fff;text-shadow:0 3px 0 #9fb6cc,0 6px 0 rgba(0,0,0,.25)}
+header p{margin:10px 0 0;font-size:18px;color:#d8e4ef}
+
+.panel{background:var(--paper);border:3px solid var(--edge);border-radius:22px;box-shadow:var(--shadow);
+  background-image:radial-gradient(rgba(160,120,40,.07) 1px,transparent 1px);background-size:6px 6px}
+
+/* --- who's playing */
+#login{max-width:460px;margin:0 auto;padding:26px 22px 24px;text-align:center}
+#login h2{margin:0 0 6px;font-size:28px}
+#login p{margin:0 0 18px;color:var(--ink-soft)}
+.field{display:flex;gap:10px}
+.field input{flex:1;min-width:0;font:600 20px/1 var(--round);color:var(--ink);padding:14px 16px;border-radius:14px;
+  border:3px solid var(--edge);background:#fff;outline:none}
+.field input:focus{border-color:var(--gold-deep);box-shadow:0 0 0 4px rgba(246,201,69,.35)}
+.btn{font:700 19px/1 var(--round);color:var(--ink);background:var(--gold);border:0;border-radius:14px;padding:14px 20px;
+  cursor:pointer;box-shadow:0 4px 0 var(--gold-deep);transition:transform .08s,box-shadow .08s}
+.btn:hover{background:#ffd75e}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--gold-deep)}
+.btn:focus-visible,.chip:focus-visible,.card:focus-visible,.link:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.err{color:var(--red);min-height:1.4em;margin-top:8px;font-size:15px}
+.recent{margin-top:16px}
+.recent small{display:block;color:var(--ink-soft);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{font:600 16px/1 var(--round);color:var(--ink);background:var(--paper-2);border:2px solid var(--edge);border-radius:999px;
+  padding:9px 14px;cursor:pointer}
+.chip:hover{background:#fff}
+
+/* --- game picker */
+#picker .hello{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;
+  padding:14px 18px;margin:0 0 22px}
+#picker .hello h2{margin:0;font-size:24px}
+#picker .hello h2 b{color:var(--gold-deep)}
+.link{font:600 16px/1 var(--round);color:var(--sky-2);background:none;border:0;padding:6px 2px;cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px}
+.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:3px solid var(--edge);border-radius:20px;
+  box-shadow:var(--shadow);overflow:hidden;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 2px 0 #c9a85d,0 16px 30px rgba(40,25,5,.32)}
+.card:active{transform:translateY(0)}
+.thumb{position:relative;aspect-ratio:4/3;background:#000;overflow:hidden;border-bottom:3px solid var(--edge)}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;
+  text-align:center;padding:12px;background:var(--ph,linear-gradient(135deg,#3d6b99,#1f3a5a))}
+.ph::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.18) 1.5px,transparent 2px);
+  background-size:16px 16px;opacity:.6}
+.ph svg{position:relative;width:38%;max-width:96px;height:auto;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
+.ph span{position:relative;font:800 20px/1.1 var(--round);letter-spacing:.03em;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.ph em{position:relative;font:600 12px/1 var(--round);font-style:normal;opacity:.85;text-transform:uppercase;letter-spacing:.12em}
+.meta{padding:12px 16px 16px}
+.meta h3{margin:0 0 4px;font-size:20px;line-height:1.2}
+.meta p{margin:0;font-size:15px;color:var(--ink-soft)}
+.play{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font:700 16px/1 var(--round);color:var(--ink);
+  background:var(--gold);border-radius:999px;padding:9px 16px;box-shadow:0 3px 0 var(--gold-deep)}
+/* --- playing without internet */
+.item{display:flex;flex-direction:column;gap:12px}
+.item .card{flex:1}
+.off{color:#e4edf5;font-size:14px;text-align:center;min-height:44px}
+.off button{font:600 15px/1.15 var(--round);color:#fff;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);border-radius:14px;padding:10px 14px;min-height:44px;width:100%;cursor:pointer}
+.off button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.off .ok{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-weight:700;color:#bff0c4}
+.off .ok button{width:auto;min-height:36px;padding:6px 10px;font-size:13px;color:#d8e4ef;border-color:transparent;background:none;text-decoration:underline}
+.off .bar{height:10px;border-radius:5px;background:rgba(0,0,0,.35);overflow:hidden;margin:4px 0 6px}
+.off .bar i{display:block;height:100%;width:0;background:var(--gold)}
+.off .row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.off .row button{width:auto;min-height:36px;padding:6px 12px;font-size:13px}
+.off .bad{color:#ffd0c8;margin-bottom:6px}
+.note{padding:14px 18px;margin:0 0 22px;font-size:16px}
+.note b{color:var(--gold-deep)}
+.note svg{width:20px;height:20px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+footer{text-align:center;color:#b9cadb;font-size:13px;margin-top:34px}
+@media (max-width:520px){
+  .wrap{padding-top:calc(18px + env(safe-area-inset-top))}
+  .logo svg{width:50px;height:50px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+  .meta{padding:10px 12px 12px}
+  .meta h3{font-size:17px}
+  .meta p{display:none}
+  .play{margin-top:8px;padding:7px 12px;font-size:14px}
+  .ph span{font-size:16px}
+  .field{flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){.card,.btn{transition:none}.card:hover{transform:none}}
+</style>
+</head>
+<body>
+<svg width=0 height=0 style="position:absolute" aria-hidden=true>
+  <symbol id=glass viewBox="0 0 64 64">
+    <circle cx=26 cy=26 r=18 fill="rgba(255,255,255,.35)" stroke="#f6c945" stroke-width=7 />
+    <circle cx=26 cy=26 r=18 fill=none stroke="#d99a1e" stroke-width=2 />
+    <path d="M18 19a11 11 0 0 1 10-5" stroke="#fff" stroke-width=4 stroke-linecap=round fill=none />
+    <path d="M39 39l15 15" stroke="#8a5a2b" stroke-width=9 stroke-linecap=round />
+    <path d="M39 39l15 15" stroke="#b07a3f" stroke-width=4 stroke-linecap=round />
+  </symbol>
+</svg>
+<div class=wrap>
+  <header>
+    <a class=logo href="./" aria-label="I Spy home">
+      <svg aria-hidden=true><use href="#glass" /></svg>
+      <h1>I <span>SPY</span></h1>
+    </a>
+    <p>Riddles, hidden things and treasure hunts</p>
+  </header>
+
+  <main>
+    <section id=login class=panel hidden aria-labelledby=login-h>
+      <h2 id=login-h>Who's playing?</h2>
+      <p>Type your name so the game remembers your progress.</p>
+      <form id=login-form class=field autocomplete=off>
+        <input id=name name=name maxlength=24 placeholder="Your name" aria-label="Your name" autocapitalize=words
+          spellcheck=false enterkeyhint=go required>
+        <button class=btn type=submit>Let's go!</button>
+      </form>
+      <div class=err id=err role=alert></div>
+      <div class=recent id=recent hidden>
+        <small>Played here before?</small>
+        <div class=chips id=chips></div>
+      </div>
+    </section>
+
+    <section id=picker hidden aria-labelledby=hello-h>
+      <div class="hello panel">
+        <h2 id=hello-h>Hi, <b id=who></b>! Pick a game</h2>
+        <button class=link id=switch type=button>Not you? Switch player</button>
+      </div>
+      <div class="note panel" id=note hidden></div>
+      <div class=grid id=grid></div>
+    </section>
+  </main>
+  <footer>Your saved games follow your name to any device.</footer>
+</div>
+<script>
+// ==== playing without internet ======================================================================
+// Each game can be saved on this device: every file it needs goes into the browser's file cache, where sw.js finds it. /offline.json
+// lists the files with sizes and fingerprints; the fingerprint is part of the saved address, so changed files are noticed and replaced.
+(function () {
+  if (!("serviceWorker" in navigator) || !window.caches) return;
+  var FILES = "ispy-files", list = null, have = null, jobs = {}, MB = function (b) { return Math.round(b / 1e6); };
+  var standalone = navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone),(display-mode: fullscreen)").matches);
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var el = function (id) { return document.getElementById(id); };
+  function marks() { try { return JSON.parse(localStorage.getItem("ispyOffline") || "{}"); } catch (e) { return {}; } }
+  function setMark(id, v) { var m = marks(); if (v) m[id] = v; else delete m[id]; try { localStorage.setItem("ispyOffline", JSON.stringify(m)); } catch (e) {} }
+  function key(f) { return encodeURI(f[0]).replace(/#/g, "%23") + (f[2] ? "?h=" + f[2] : ""); }
+  function need(id) { return list.shared.concat(list.games[id] || []); }
+  function stat(id) { var t = 0, g = 0, miss = []; need(id).forEach(function (f) { t += f[1]; if (have.has(key(f))) g += f[1]; else miss.push(f); }); return { total: t, got: g, miss: miss }; }
+  function names() { return Object.keys(list.games); }
+  function btn(text, fn, label) { var b = document.createElement("button"); b.type = "button"; b.textContent = text; if (label) b.setAttribute("aria-label", label); b.onclick = fn; return b; }
+  function draw(id, err) {
+    var o = el("off-" + id); if (!o) return; var s = stat(id), j = jobs[id]; o.textContent = "";
+    if (j) {
+      var bar = document.createElement("div"), i = document.createElement("i"), row = document.createElement("div"), t = document.createElement("span");
+      bar.className = "bar"; bar.appendChild(i); row.className = "row"; row.appendChild(t); row.appendChild(btn("Pause", function () { j.stop = true; j.ac.abort(); }));
+      j.paint = function () { var g = Math.min(s.total, j.got); i.style.width = g / s.total * 100 + "%"; t.textContent = MB(g) + " of " + MB(s.total) + " MB"; };
+      o.appendChild(bar); o.appendChild(row); j.paint(); return;
+    }
+    if (err) { var e = document.createElement("div"); e.className = "bad"; e.setAttribute("role", "alert"); e.textContent = err; o.appendChild(e); }
+    if (!s.miss.length) {
+      var ok = document.createElement("div"); ok.className = "ok"; ok.appendChild(document.createTextNode("✓ Works without internet"));
+      ok.appendChild(btn("Remove", function () { if (confirm("Remove this game's saved files from this device? Saved progress is kept.")) remove(id); }, "Remove saved files")); o.appendChild(ok); return;
+    }
+    if (!navigator.onLine) { o.appendChild(document.createTextNode("Needs internet to play")); return; }
+    // Safari and the home-screen app keep separate storage, so on iPhones and iPads saving only makes sense inside the app
+    if (ios && !standalone) return;
+    o.appendChild(btn(marks()[id] ? "Finish saving (" + MB(s.total - s.got) + " MB left)" : "Save to play without internet (" + MB(s.total - s.got) + " MB)", function () { save(id); }));
+  }
+  function drawAll() { names().forEach(function (id) { draw(id); }); }
+  var wake = null;
+  function awake(on) { try { if (on && navigator.wakeLock) navigator.wakeLock.request("screen").then(function (w) { wake = w; }, function () {}); else if (wake) { wake.release(); wake = null; } } catch (e) {} }
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && Object.keys(jobs).length) awake(true); });
+  function save(id, quiet) {
+    if (jobs[id]) return; var s = stat(id), j = jobs[id] = { got: s.got, stop: false, ac: new AbortController(), paint: function () {} }, q = s.miss.slice(), fresh = [];
+    setMark(id, "saving"); keepSaves(); draw(id); awake(true);
+    var full = false;
+    (navigator.storage && navigator.storage.persist ? navigator.storage.persist().catch(function () {}) : Promise.resolve()).then(function () { return caches.open(FILES); }).then(function (c) {
+      function one() {
+        var f = q.shift(); if (!f || j.stop) return Promise.resolve();
+        var k = key(f), tries = 0;
+        if (have.has(k)) { j.got += f[1]; j.paint(); return one(); }
+        return (function go() {
+          return fetch(k, { headers: { "x-ispy-save": "1" }, signal: j.ac.signal }).then(function (r) {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.arrayBuffer().then(function (b) {
+              if (b.byteLength !== f[1]) throw new Error("wrong size");
+              return c.put(k, new Response(b, { headers: { "content-type": r.headers.get("content-type") || "application/octet-stream", "content-length": String(b.byteLength) } })).catch(function (e) { if (/quota/i.test(e.name + e.message)) full = true; throw e; });
+            });
+          }).then(function () { have.add(k); fresh.push(k); j.got += f[1]; j.paint(); }, function (e) {
+            if (j.stop || full || ++tries > 3) throw e;
+            return new Promise(function (res) { setTimeout(res, 800 * tries); }).then(go);
+          });
+        })().then(one);
+      }
+      return Promise.all([one(), one(), one(), one()]).then(function () { return tidy(c); });
+    }).then(function () { delete jobs[id]; if (!stat(id).miss.length) setMark(id, "saved"); drawAll(); }, function (e) {
+      var paused = j.stop; j.stop = true; j.ac.abort(); delete jobs[id];
+      draw(id, paused || quiet ? "" : full ? "There isn't enough free space on this device." : "The download stopped. Check the internet, then tap to carry on.");
+    }).then(function () { if (!Object.keys(jobs).length) awake(false); });
+  }
+  // forget old versions of files that have been replaced
+  function tidy(c) {
+    var all = new Set(list.shared.map(key)); names().forEach(function (g) { list.games[g].forEach(function (f) { all.add(key(f)); }); });
+    return Promise.all(Array.from(have).filter(function (k) { return !all.has(k); }).map(function (k) { have.delete(k); return c.delete(k); }));
+  }
+  function remove(id) {
+    setMark(id, null);
+    caches.open(FILES).then(function (c) {
+      var ks = list.games[id].map(key); if (!Object.keys(marks()).length) ks = ks.concat(list.shared.map(key));
+      return Promise.all(ks.map(function (k) { have.delete(k); return c.delete(k); }));
+    }).then(drawAll);
+  }
+  function hint() {
+    var n = el("note"); if (!ios || standalone) return; n.hidden = false;
+    n.innerHTML = '<b>Play full screen and without internet:</b> tap Share <svg viewBox="0 0 24 24" aria-hidden=true><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg> then “Add to Home Screen”. Open I Spy from the new icon, type the same name, and save the games you want there.';
+  }
+  // a copy of the player's saves for the first start without internet (scummvm.html uses it only when it has nothing newer)
+  function keepSaves() {
+    var u = localStorage.getItem("ispyUser"); if (!u || !Object.keys(marks()).length) return; var k = "/api/saves/" + encodeURIComponent(u);
+    fetch(k, { cache: "no-store" }).then(function (r) { if (r.ok) return caches.open("ispy-saves").then(function (c) { return c.put(k, r); }); }).catch(function () {});
+  }
+  var begun = false;
+  window.ispyOffline = { start: function () {
+    if (navigator.onLine) keepSaves();
+    if (begun) return; begun = true; hint();
+    navigator.serviceWorker.register("/sw.js").then(function () { return fetch("/offline.json"); }).then(function (r) { return r.json(); }).then(function (l) {
+      list = l; return caches.open(FILES).then(function (c) { return c.keys(); });
+    }).then(function (ks) {
+      have = new Set(ks.map(function (r) { var u = new URL(r.url); return u.pathname + u.search; }));
+      drawAll();
+      // a saved game with changed or missing files (after a fix to the game): fetch just those, quietly
+      if (navigator.onLine) names().forEach(function (id) { var s = stat(id); if (marks()[id] === "saved" && s.miss.length) save(id, true); });
+    }).catch(function () {});
+    window.addEventListener("online", function () { if (list) drawAll(); }); window.addEventListener("offline", function () { if (list) drawAll(); });
+  }, state: function () { return list && names().map(function (id) { var s = stat(id); return [id, s.got, s.total, s.miss.length]; }); } };
+})();
+</script>
+<script>
+(function () {
+  var GAMES = [{"id": "ispytreasure", "name": "I Spy Treasure Hunt", "tagline": "Search a seaside town for hidden treasure.", "thumb": "thumbs/ispytreasure.png?v=821a0272"}, {"id": "ispyspooky", "name": "I Spy Spooky Mansion Deluxe", "tagline": "Explore a haunted house full of riddles.", "thumb": "thumbs/ispyspooky.png?v=911aca44"}, {"id": "ispyfantasy", "name": "I Spy Fantasy", "tagline": "Find hidden things in a land of make-believe.", "thumb": "thumbs/ispyfantasy.png?v=d7812b97"}, {"id": "ispymystery", "name": "I Spy Mystery", "tagline": "Solve picture riddles to crack the case.", "thumb": "thumbs/ispymystery.png?v=093e7efd"}];
+  var THEMES = {
+    ispytreasure: "linear-gradient(135deg,#3f8fc0,#1f4f7a)",
+    ispyspooky: "linear-gradient(135deg,#6b4a9b,#2a1b45)",
+    ispyfantasy: "linear-gradient(135deg,#3fa58a,#1d5a5f)",
+    ispymystery: "linear-gradient(135deg,#b5523f,#4a1c1c)"
+  };
+  var USER_RE = /^[A-Za-z0-9][A-Za-z0-9 _.-]{0,23}$/;
+  var $ = function (id) { return document.getElementById(id); };
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+  function recent() { try { return JSON.parse(lsGet("ispyUsers") || "[]").filter(function (n) { return USER_RE.test(n); }); } catch (e) { return []; } }
+
+  function showLogin() {
+    $("picker").hidden = true; $("login").hidden = false; $("err").textContent = "";
+    var names = recent(), chips = $("chips");
+    chips.textContent = "";
+    names.forEach(function (n) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = n;
+      b.onclick = function () { login(n); };
+      chips.appendChild(b);
+    });
+    $("recent").hidden = !names.length;
+    $("name").value = "";
+    $("name").focus({ preventScroll: true });
+  }
+  function login(n) {
+    n = n.replace(/\s+/g, " ").trim();
+    if (!USER_RE.test(n)) {
+      $("err").textContent = n ? "Use letters and numbers (up to 24)." : "Type your name first.";
+      return;
+    }
+    lsSet("ispyUser", n);
+    var names = recent().filter(function (x) { return x.toLowerCase() !== n.toLowerCase(); });
+    names.unshift(n);
+    lsSet("ispyUsers", JSON.stringify(names.slice(0, 6)));
+    var next = new URLSearchParams(location.search).get("next");
+    if (next && GAMES.some(function (g) { return g.id === next; })) { location.href = "/scummvm#" + next; return; }
+    showPicker(n);
+  }
+  function card(g) {
+    var a = document.createElement("a");
+    a.className = "card"; a.href = "/scummvm#" + g.id; a.setAttribute("aria-label", "Play " + g.name);
+    var t = document.createElement("div"); t.className = "thumb";
+    var ph = document.createElement("div"); ph.className = "ph";
+    ph.style.setProperty("--ph", THEMES[g.id] || THEMES.ispytreasure);
+    ph.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden=true><use href="#glass"/></svg><span></span><em>Picture coming soon</em>';
+    ph.querySelector("span").textContent = g.name.replace(/^I Spy /, "");
+    t.appendChild(ph);
+    if (g.thumb) {
+      var img = new Image();
+      img.alt = ""; img.decoding = "async"; img.loading = "lazy";
+      img.onload = function () { ph.remove(); };
+      img.onerror = function () { img.remove(); };
+      img.src = g.thumb;
+      t.appendChild(img);
+    }
+    var m = document.createElement("div"); m.className = "meta";
+    var h = document.createElement("h3"); h.textContent = g.name;
+    var p = document.createElement("p"); p.textContent = g.tagline || "";
+    var b = document.createElement("span"); b.className = "play"; b.textContent = "Play ▶";
+    m.appendChild(h); m.appendChild(p); m.appendChild(b);
+    a.appendChild(t); a.appendChild(m);
+    return a;
+  }
+  function showPicker(n) {
+    $("login").hidden = true; $("picker").hidden = false;
+    $("who").textContent = n;
+    var grid = $("grid");
+    if (!grid.children.length) GAMES.forEach(function (g) {
+      var d = document.createElement("div"), o = document.createElement("div"); d.className = "item"; o.className = "off"; o.id = "off-" + g.id;
+      d.appendChild(card(g)); d.appendChild(o); grid.appendChild(d);
+    });
+    if (window.ispyOffline) ispyOffline.start();
+  }
+  $("login-form").addEventListener("submit", function (e) { e.preventDefault(); login($("name").value); });
+  $("switch").addEventListener("click", function () { lsSet("ispyUser", null); showLogin(); });
+
+  var u = lsGet("ispyUser");
+  if (u && USER_RE.test(u)) showPicker(u); else showLogin();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+node_modules/
+# built from the live site or from client/ (npm run live-manifest, npm run build)
+assets.manifest.json
+src/offline.json
+src/swa.txt

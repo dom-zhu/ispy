@@ -1,0 +1,755 @@
+<!doctypehtml><html lang=en-us><head><meta charset=utf-8><meta content="text/html; charset=utf-8"http-equiv=Content-Type><meta content="width=device-width,initial-scale=1,viewport-fit=cover"name=viewport><link href=/manifest.json rel=manifest><link href=/icon-180.png rel=apple-touch-icon><link href=/favicon.svg rel=icon><meta name=apple-mobile-web-app-capable content=yes><meta name=mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-title content="I Spy"><meta name=apple-mobile-web-app-status-bar-style content=black-translucent><title>I Spy</title><style>body{margin:0;padding:none;background-color:#000}.emscripten{padding-right:0;margin-left:auto;margin-right:auto;display:block}textarea.emscripten{font-family:monospace;width:80%}div.emscripten{text-align:center}div.emscripten_border{border:1px solid #000;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}canvas.emscripten{border:0 none;background:url("logo.svg");background-position:center;background-repeat:no-repeat;background-color:#c60;position:absolute;top:0;left:0;margin:0;width:100%;height:100%;overflow:hidden;display:block}@media (orientation:landscape){canvas.emscripten{background-size:auto 33%}}@media (orientation:portrait){canvas.emscripten{background-size:80% auto}}#progress{top:0;left:0;height:10px;width:100%;overflow:hidden;display:block;position:absolute;z-index:2;border:0;background:#c60}progress::-moz-progress-bar{background:#f6e08a}progress::-webkit-progress-value{background:#f6e08a}progress{color:#f6e08a}#status{position:absolute;bottom:5em;right:0;padding:5px;text-align:right;border-top-left-radius:1em;border-bottom-left-radius:1em;padding-left:1em;padding-right:1em;z-index:3;border:3px solid #000;border-right:none;background:#f6e08a;font:bold large/1.4 "Trebuchet MS",Verdana,Tahoma,Sans-Serif}#status.error{background:red}</style><style>hr,#output,#progress{display:none}html,body{width:100%;height:100%;overflow:hidden;background:#000}canvas.emscripten{background-color:#000!important;background-image:none!important;outline:none}</style></head><body><div class=emscripten><progress hidden id=progress max=100 value=0></progress></div><div class=emscripten id=status>Downloading ScummVM...</div><div class=emscripten_border><canvas class=emscripten id=canvas oncontextmenu=event.preventDefault() tabindex=-1></canvas></div><hr><textarea class=emscripten id=output rows=8></textarea><script>var statusElement=document.getElementById("status"),progressElement=document.getElementById("progress");function loadingDoneMessage(){return document.getElementById("progress").style.zIndex=0,"All downloads complete."}var Module={preRun:[],postRun:[],print:function(){var e=document.getElementById("output");return e&&(e.value=""),function(t){arguments.length>1&&(t=Array.prototype.slice.call(arguments).join(" ")),console.log(t),e&&(e.value+=t+"\n",e.scrollTop=e.scrollHeight)}}(),printErr:function(e){arguments.length>1&&(e=Array.prototype.slice.call(arguments).join(" ")),console.error(e)},canvas:function(){var e=document.getElementById("canvas");return e.addEventListener("webglcontextlost",function(e){alert("WebGL context lost. You will need to reload the page."),e.preventDefault()},!1),e}(),setStatus:function(e){if(Module.setStatus.last||(Module.setStatus.last={time:Date.now(),text:""}),e!==Module.setStatus.last.text){var t=e.match(/([^(]+)\((\d+(\.\d+)?)\/(\d+)\)/),n=Date.now();t&&n-Module.setStatus.last.time<30||(Module.setStatus.last.time=n,Module.setStatus.last.text=e,t?(e=t[1],progressElement.value=100*parseInt(t[2]),progressElement.max=100*parseInt(t[4]),progressElement.hidden=!1):(progressElement.value=null,progressElement.max=null,progressElement.hidden=!0),e&&e.length>0?(console.log((new Date).toLocaleTimeString()+" "+e),e+="⚡️",statusElement.style.display="block"):statusElement.style.display="none",statusElement.innerHTML=e)}},totalDependencies:0,monitorRunDependencies:function(e){this.totalDependencies=Math.max(this.totalDependencies,e),Module.setStatus(e?"Preparing... ("+(this.totalDependencies-e)+"/"+this.totalDependencies+")":loadingDoneMessage())}};Module.setStatus("Downloading ScummVM..."),window.onerror=function(){statusElement.classList.add("error"),Module.setStatus("Exception thrown, see JavaScript console"),Module.setStatus=function(e){e&&Module.printErr("[post-exception status] "+e)}}</script><!-- tools/weblauncher.html: injected into web/scummvm.html by tools/webbuild.sh (replaces the
+     <script async src=scummvm.js> tag). Placeholders: 5, 620a4601db, {"ispytreasure": {"name": "I Spy Treasure Hunt", "preload": [["scummvm.wasm", 15208565, 1], ["/data/fonts.dat", 6449829, 1], ["/data/classicmacfonts.dat", 626103, 1], ["/data/macgui.dat", 65656, 1], ["/data/games/ispytreasure/DATA/ISPYMAIN6.dxr", 39757557, 1], ["/data/games/ispytreasure/xn--Icon-ja6e", 20224, 0], ["/data/games/ispytreasure/DATA/casts/BHP.cxt", 1163505, 1], ["/data/games/ispytreasure/DATA/casts/EXTERNAL.cxt", 1302, 1], ["/data/games/ispytreasure/DATA/casts/bump.cxt", 2124524, 0], ["/data/games/ispytreasure/DATA/casts/SIGNIN.cxt", 584975, 0], ["/data/games/ispytreasure/DATA/AIFF/SIGNIN/SI_WELCOME.aif", 291178, 0]]}, "ispyspooky": {"name": "I Spy Spooky Mansion Deluxe", "preload": [["scummvm.wasm", 15208565, 1], ["/data/fonts.dat", 6449829, 1], ["/data/classicmacfonts.dat", 626103, 1], ["/data/macgui.dat", 65656, 1], ["/data/games/ispyspooky/DATA/ISPYMAIN8.dxr", 44785900, 1], ["/data/games/ispyspooky/DATA/CASTS/BHP.cxt", 976903, 1], ["/data/games/ispyspooky/DATA/CASTS/EXTERNAL.cxt", 1726, 1], ["/data/games/ispyspooky/DATA/EXTERNAL.cxt", 1726, 0], ["/data/games/ispyspooky/DATA/CASTS/SIGNIN.cxt", 1301509, 0]]}, "ispyfantasy": {"name": "I Spy Fantasy", "preload": [["scummvm.wasm", 15208565, 1], ["/data/fonts.dat", 6449829, 1], ["/data/classicmacfonts.dat", 626103, 1], ["/data/macgui.dat", 65656, 1], ["/data/games/ispyfantasy/DATA/ISPYMAIN7.dxr", 12264244, 1], ["/data/games/ispyfantasy/DATA/CASTS/BHP.cxt", 891393, 1], ["/data/games/ispyfantasy/DATA/CASTS/EXTERNAL.cxt", 1574, 1], ["/data/games/ispyfantasy/DATA/CASTS/SIGNIN.cxt", 964106, 0]]}, "ispymystery": {"name": "I Spy Mystery", "preload": [["scummvm.wasm", 15208565, 1], ["/data/fonts.dat", 6449829, 1], ["/data/classicmacfonts.dat", 626103, 1], ["/data/macgui.dat", 65656, 1], ["/data/games/ispymystery/DATA/ISPYMAIN9.dcr", 25653207, 1], ["/data/games/ispymystery/DATA/CASTS/CODE.cct", 231456, 1], ["/data/games/ispymystery/DATA/CASTS/EXTERNAL.cct", 601, 1], ["/data/games/ispymystery/DATA/DEFAULT.cct", 4194, 0], ["/data/games/ispymystery/DATA/CASTS/DEFAULT.cct", 4368, 0]]}}, {"/data/games/ispytreasure/DATA/ISPYMAIN6.dxr": [2, 20971520], "/data/games/ispymystery/DATA/ISPYMAIN9.dcr": [2, 20971520], "/data/games/ispymystery/DATA/CASTS/ISPYMAIN9.dcr": [2, 20971520], "/data/games/ispyspooky/DATA/ISPYMAIN8.dxr": [3, 20971520], "/data/games/ispyfantasy/DATA/CASTS/S.cxt": [3, 20971520], "/data/games/ispyfantasy/DATA/CASTS/D.cxt": [3, 20971520], "/data/games/ispyfantasy/DATA/CASTS/B.cxt": [3, 20971520]}.
+  - the game is the ScummVM target in the URL hash (scummvm.html#ispyspooky); {"ispytreasure": {"name": "I Spy Treasure Hunt", "preload": [["scummvm.wasm", 15208565, 1], ["/data/fonts.dat", 6449829, 1], ["/data/classicmacfonts.dat", 626103, 1], ["/data/macgui.dat", 65656, 1], ["/data/games/ispytreasure/DATA/ISPYMAIN6.dxr", 39757557, 1], ["/data/games/ispytreasure/xn--Icon-ja6e", 20224, 0], ["/data/games/ispytreasure/DATA/casts/BHP.cxt", 1163505, 1], ["/data/games/ispytreasure/DATA/casts/EXTERNAL.cxt", 1302, 1], ["/data/games/ispytreasure/DATA/casts/bump.cxt", 2124524, 0], ["/data/games/ispytreasure/DATA/casts/SIGNIN.cxt", 584975, 0], ["/data/games/ispytreasure/DATA/AIFF/SIGNIN/SI_WELCOME.aif", 291178, 0]]}, "ispyspooky": {"name": "I Spy Spooky Mansion Deluxe", "preload": [["scummvm.wasm", 15208565, 1], ["/data/fonts.dat", 6449829, 1], ["/data/classicmacfonts.dat", 626103, 1], ["/data/macgui.dat", 65656, 1], ["/data/games/ispyspooky/DATA/ISPYMAIN8.dxr", 44785900, 1], ["/data/games/ispyspooky/DATA/CASTS/BHP.cxt", 976903, 1], ["/data/games/ispyspooky/DATA/CASTS/EXTERNAL.cxt", 1726, 1], ["/data/games/ispyspooky/DATA/EXTERNAL.cxt", 1726, 0], ["/data/games/ispyspooky/DATA/CASTS/SIGNIN.cxt", 1301509, 0]]}, "ispyfantasy": {"name": "I Spy Fantasy", "preload": [["scummvm.wasm", 15208565, 1], ["/data/fonts.dat", 6449829, 1], ["/data/classicmacfonts.dat", 626103, 1], ["/data/macgui.dat", 65656, 1], ["/data/games/ispyfantasy/DATA/ISPYMAIN7.dxr", 12264244, 1], ["/data/games/ispyfantasy/DATA/CASTS/BHP.cxt", 891393, 1], ["/data/games/ispyfantasy/DATA/CASTS/EXTERNAL.cxt", 1574, 1], ["/data/games/ispyfantasy/DATA/CASTS/SIGNIN.cxt", 964106, 0]]}, "ispymystery": {"name": "I Spy Mystery", "preload": [["scummvm.wasm", 15208565, 1], ["/data/fonts.dat", 6449829, 1], ["/data/classicmacfonts.dat", 626103, 1], ["/data/macgui.dat", 65656, 1], ["/data/games/ispymystery/DATA/ISPYMAIN9.dcr", 25653207, 1], ["/data/games/ispymystery/DATA/CASTS/CODE.cct", 231456, 1], ["/data/games/ispymystery/DATA/CASTS/EXTERNAL.cct", 601, 1], ["/data/games/ispymystery/DATA/DEFAULT.cct", 4194, 0], ["/data/games/ispymystery/DATA/CASTS/DEFAULT.cct", 4368, 0]]}} holds each game's name and
+    preload list [[url, size, critical]]
+  - the player is the name stored by the homepage (localStorage "ispyUser"; ?user=NAME also sets it); no name -> homepage
+  - shows a start screen with real download progress (replaces the black canvas + "Downloading..." box)
+  - prefetches + compiles scummvm.wasm and prefetches the game's files needed up to its sign-in screen in parallel; the
+    HTTP FS (backends/fs/emscripten/http-fs.cpp) uses fetch(), which is served from those prefetches
+  - "Click to start" gives the user gesture browsers require for audio (auto-starts when audio is
+    already allowed); clicking early is fine, the game starts as soon as the engine is downloaded
+  - rate-limits engine stderr: thousands of console.error calls per second stall the page
+  - joins files webbuild.sh split into NAME.part<i> (Cloudflare's 25 MiB per-file limit)
+  - resets the stored scummvm.ini when 5 changes or its section for this game differs from the shipped one
+    (the engine only copies the shipped scummvm.ini when none is stored; saves survive)
+  - revalidates the HTTP FS directory listings (index.json) instead of using a cached copy (/data/* is cached 7 days)
+  - cache-busts scummvm.js/.wasm with the build hash so a browser never mixes old and new files
+  - touch devices get a keyboard button (see "on-screen keyboard"): a canvas can't raise the iOS keyboard, so it focuses a
+    hidden <input> and replays what is typed there as key events for SDL
+  - saves per player (see "save sync" below): before the engine boots, /home/web_user/saves in IndexedDB is replaced
+    with that player's files from /api/saves/<name>; while playing, changed files are pushed back -->
+<style>
+#status{display:none!important}
+#ispy[hidden],#ispy [hidden],#ispy-mini[hidden]{display:none!important}
+#ispy{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:#000;
+  color:#f3e6c4;font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;cursor:pointer;user-select:none}
+#ispy .box{width:min(420px,calc(100% - 32px));text-align:center}
+#ispy h1{font:700 30px/1.2 Georgia,"Times New Roman",serif;margin:0 0 24px;color:#f6e08a;letter-spacing:.02em}
+#ispy .bar{height:8px;border-radius:4px;background:#3a2f1c;overflow:hidden}
+#ispy .bar i{display:block;height:100%;width:0;background:#f6e08a}
+#ispy .txt{margin-top:10px;font-size:13px;color:#bfae86;min-height:1.4em;font-variant-numeric:tabular-nums}
+#ispy button{margin-top:28px;padding:14px 34px;font:600 18px/1 inherit;font-family:inherit;color:#2a1d08;background:#f6e08a;
+  border:0;border-radius:999px;cursor:pointer;box-shadow:0 0 0 0 rgba(246,224,138,.6);animation:ispy-pulse 1.6s infinite}
+#ispy button:focus-visible,#ispy a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#ispy .who{margin-top:26px;font-size:13px;color:#8f8262}
+#ispy .who a{color:#d9c27a}
+#ispy.err .txt{color:#ff8a7a}
+@keyframes ispy-pulse{70%{box-shadow:0 0 0 14px rgba(246,224,138,0)}100%{box-shadow:0 0 0 0 rgba(246,224,138,0)}}
+#ispy-mini{position:fixed;left:0;right:0;bottom:0;height:3px;z-index:9;background:transparent;pointer-events:none}
+/* game picture: always 4:3, kept clear of the screen edges on touch screens (see "picture size and zoom") */
+div.emscripten_border{position:fixed;left:0;top:0;width:100%;height:100%;padding:0;border:0;overflow:hidden;touch-action:none}
+canvas.emscripten{transform-origin:0 0;touch-action:none}
+html,body{overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ispy-b{position:fixed;z-index:9;width:50px;height:50px;border:0;border-radius:50%;padding:0;background:#f6e08a;color:#2a1d08;
+  -webkit-tap-highlight-color:transparent;touch-action:none;display:flex;align-items:center;justify-content:center}
+.ispy-b svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ispy-b[aria-pressed=true],.ispy-b:active{background:#fff}
+.ispy-b[disabled]{opacity:.35}
+.ispy-b[hidden],#ispy-map[hidden],#ispy-leave[hidden]{display:none}
+#ispy-map{position:fixed;z-index:9;background:rgba(246,224,138,.18);border:2px solid rgba(246,224,138,.7);border-radius:6px;touch-action:none;box-sizing:content-box}
+#ispy-map i{position:absolute;background:rgba(246,224,138,.75);border-radius:3px;pointer-events:none}
+#ispy-leave{position:fixed;inset:0;z-index:11;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;font:600 20px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#ispy-leave div{background:#fbf1d6;color:#3b2a12;border-radius:20px;padding:22px 26px;text-align:center;max-width:320px}
+#ispy-leave button{margin:16px 6px 0;padding:14px 20px;border:0;border-radius:14px;font:inherit;font-size:18px;background:#f6c945;color:#3b2a12}
+#ispy-leave button+button{background:#e8d6a4}
+#ispy-kbdin{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none}
+#ispy-mini i{display:block;height:100%;width:0;background:#f6e08a;opacity:.8}
+</style>
+<div id=ispy role=dialog aria-label="I Spy">
+  <div class=box>
+    <h1 id=ispy-title>I Spy</h1>
+    <div class=bar><i id=ispy-fill></i></div>
+    <div class=txt id=ispy-txt>Loading…</div>
+    <button id=ispy-go type=button>Click to start</button>
+    <div class=who id=ispy-who hidden>Playing as <b id=ispy-name></b> · <a href="/" id=ispy-home>All games</a></div>
+  </div>
+</div>
+<div id=ispy-mini hidden><i id=ispy-minifill></i></div>
+<button id=ispy-out class=ispy-b type=button aria-label="All games" hidden><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M6 10v9.5h12V10"/></svg></button>
+<button id=ispy-kbd class=ispy-b type=button aria-label="Keyboard" aria-pressed=false hidden><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12.5" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14.5h8"/></svg></button>
+<button id=ispy-in class=ispy-b type=button aria-label="Bigger" hidden><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5M10.5 7.5v6M7.5 10.5h6"/></svg></button>
+<button id=ispy-less class=ispy-b type=button aria-label="Smaller" hidden><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5M7.5 10.5h6"/></svg></button>
+<div id=ispy-map aria-hidden=true hidden><i></i></div>
+<div id=ispy-leave role=dialog aria-label="Leave the game?" hidden><div>Stop playing and see all games?<br><button type=button id=ispy-stay>Keep playing</button><button type=button id=ispy-go2>All games</button></div></div>
+<input id=ispy-kbdin type=text autocomplete=off autocorrect=off autocapitalize=off spellcheck=false enterkeyhint=done
+  aria-hidden=true tabindex=-1>
+<script>
+(function () {
+  var CFGVER = "5", BUILD = "620a4601db", GAMES = {"ispytreasure": {"name": "I Spy Treasure Hunt", "preload": [["scummvm.wasm", 15208565, 1], ["/data/fonts.dat", 6449829, 1], ["/data/classicmacfonts.dat", 626103, 1], ["/data/macgui.dat", 65656, 1], ["/data/games/ispytreasure/DATA/ISPYMAIN6.dxr", 39757557, 1], ["/data/games/ispytreasure/xn--Icon-ja6e", 20224, 0], ["/data/games/ispytreasure/DATA/casts/BHP.cxt", 1163505, 1], ["/data/games/ispytreasure/DATA/casts/EXTERNAL.cxt", 1302, 1], ["/data/games/ispytreasure/DATA/casts/bump.cxt", 2124524, 0], ["/data/games/ispytreasure/DATA/casts/SIGNIN.cxt", 584975, 0], ["/data/games/ispytreasure/DATA/AIFF/SIGNIN/SI_WELCOME.aif", 291178, 0]]}, "ispyspooky": {"name": "I Spy Spooky Mansion Deluxe", "preload": [["scummvm.wasm", 15208565, 1], ["/data/fonts.dat", 6449829, 1], ["/data/classicmacfonts.dat", 626103, 1], ["/data/macgui.dat", 65656, 1], ["/data/games/ispyspooky/DATA/ISPYMAIN8.dxr", 44785900, 1], ["/data/games/ispyspooky/DATA/CASTS/BHP.cxt", 976903, 1], ["/data/games/ispyspooky/DATA/CASTS/EXTERNAL.cxt", 1726, 1], ["/data/games/ispyspooky/DATA/EXTERNAL.cxt", 1726, 0], ["/data/games/ispyspooky/DATA/CASTS/SIGNIN.cxt", 1301509, 0]]}, "ispyfantasy": {"name": "I Spy Fantasy", "preload": [["scummvm.wasm", 15208565, 1], ["/data/fonts.dat", 6449829, 1], ["/data/classicmacfonts.dat", 626103, 1], ["/data/macgui.dat", 65656, 1], ["/data/games/ispyfantasy/DATA/ISPYMAIN7.dxr", 12264244, 1], ["/data/games/ispyfantasy/DATA/CASTS/BHP.cxt", 891393, 1], ["/data/games/ispyfantasy/DATA/CASTS/EXTERNAL.cxt", 1574, 1], ["/data/games/ispyfantasy/DATA/CASTS/SIGNIN.cxt", 964106, 0]]}, "ispymystery": {"name": "I Spy Mystery", "preload": [["scummvm.wasm", 15208565, 1], ["/data/fonts.dat", 6449829, 1], ["/data/classicmacfonts.dat", 626103, 1], ["/data/macgui.dat", 65656, 1], ["/data/games/ispymystery/DATA/ISPYMAIN9.dcr", 25653207, 1], ["/data/games/ispymystery/DATA/CASTS/CODE.cct", 231456, 1], ["/data/games/ispymystery/DATA/CASTS/EXTERNAL.cct", 601, 1], ["/data/games/ispymystery/DATA/DEFAULT.cct", 4194, 0], ["/data/games/ispymystery/DATA/CASTS/DEFAULT.cct", 4368, 0]]}}, SPLIT = {"/data/games/ispytreasure/DATA/ISPYMAIN6.dxr": [2, 20971520], "/data/games/ispymystery/DATA/ISPYMAIN9.dcr": [2, 20971520], "/data/games/ispymystery/DATA/CASTS/ISPYMAIN9.dcr": [2, 20971520], "/data/games/ispyspooky/DATA/ISPYMAIN8.dxr": [3, 20971520], "/data/games/ispyfantasy/DATA/CASTS/S.cxt": [3, 20971520], "/data/games/ispyfantasy/DATA/CASTS/D.cxt": [3, 20971520], "/data/games/ispyfantasy/DATA/CASTS/B.cxt": [3, 20971520]}, H = "/home/web_user";
+  var ids = Object.keys(GAMES);
+  // the target is the hash token naming a known game (the hash is ScummVM's command line and may carry flags)
+  var hashArgs = decodeURIComponent(location.hash.slice(1)).split(/\s+/).filter(Boolean);
+  var GAME = hashArgs.filter(function (a) { return GAMES[a]; }).pop();
+  if (!GAME) {
+    GAME = ids[0];
+    history.replaceState(null, "", location.pathname + location.search + "#" + (hashArgs.concat(GAME).join(" ")));
+  }
+  var PRELOAD = GAMES[GAME].preload;
+
+  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("/sw.js").catch(function () {});
+
+  // ---- player name (set on the homepage). ?user=NAME (tests, bookmarks) also sets it.
+  var USER_RE = /^[A-Za-z0-9][A-Za-z0-9 _.-]{0,23}$/;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var qUser = new URLSearchParams(location.search).get("user");
+  if (qUser && USER_RE.test(qUser.trim())) lsSet("ispyUser", qUser.trim());
+  var USER = (lsGet("ispyUser") || "").trim();
+  if (!USER_RE.test(USER)) { location.replace("./?next=" + encodeURIComponent(GAME)); return; }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var overlay = $("ispy"), fill = $("ispy-fill"), txt = $("ispy-txt"), btn = $("ispy-go");
+  var mini = $("ispy-mini"), minifill = $("ispy-minifill");
+  $("ispy-title").textContent = GAMES[GAME].name;
+  document.title = GAMES[GAME].name;
+  overlay.setAttribute("aria-label", GAMES[GAME].name);
+  $("ispy-name").textContent = USER; $("ispy-who").hidden = false;
+  $("ispy-home").addEventListener("click", function (e) { e.stopPropagation(); });
+  var t0 = performance.now();
+  function mark(s) { console.log("[ispy] " + ((performance.now() - t0) / 1000).toFixed(2) + "s " + s); }
+
+  // ---- engine stderr rate limit (identical lines: first 5 then every 1000th; max ~200 lines/s)
+  var seen = new Map(), budget = 200, dropped = 0;
+  setInterval(function () { budget = 200; if (dropped) { console.warn("[ispy] suppressed " + dropped + " engine log lines"); dropped = 0; } }, 1000);
+  function limited(orig) {
+    return function (s) {
+      if (arguments.length > 1) s = Array.prototype.slice.call(arguments).join(" ");
+      // dev-only handler trace (debugflags=fast): drop per-frame noise, keep the rest unthrottled
+      if (/^CALL /.test(s)) {
+        if (!/^CALL (mUpdate|getCurScreen|idle|updateCurScreen|mIsActive|mTimeUp|mStep|mGetFrame|mSetFrame|mSetLastUpdate|mGetFrameCount|mChangeMem|checkMouse|mCheckMouse|setLoc)$/.test(s)) orig(s);
+        return;
+      }
+      var k = String(s).replace(/\d+/g, "#"), n = (seen.get(k) || 0) + 1;
+      if (seen.size < 5000) seen.set(k, n);
+      if ((n > 5 && n % 1000) || budget-- <= 0) { dropped++; return; }
+      orig(s);
+    };
+  }
+  Module.printErr = limited(function (s) { console.error(s); });
+  Module.print = limited(function (s) { console.log(s); });
+  Module.setStatus = function () {};
+  Module.locateFile = function (p) { return p + "?v=" + BUILD; };
+
+  // ---- prefetch with progress
+  var realFetch = window.fetch.bind(window);
+  var total = 0, loaded = 0, pending = new Map(), engineReady = false, started = false, failed = false;
+  PRELOAD.forEach(function (e) { total += e[1]; });
+  function fmt(b) { return (b / 1048576).toFixed(1); }
+  function progress() {
+    var p = total ? Math.min(1, loaded / total) : 1;
+    fill.style.width = minifill.style.width = (p * 100).toFixed(1) + "%";
+    if (failed) return;
+    txt.textContent = (started ? "Starting… " : "Loading game data… ") + (p >= 1 ? "" : fmt(loaded) + " / " + fmt(total) + " MB");
+    if (p >= 1 && !started) txt.textContent = "Ready";
+    if (p >= 1 && !mini.hidden) setTimeout(function () { mini.hidden = true; }, 300);
+  }
+  // Files corrected on the server (src/patches.js). Browsers keep /data for a week, so bump the number when a fix changes.
+  var FIXED = { "/data/games/ispyfantasy/DATA/CASTS/BHP.cxt": 2, "/data/games/ispyspooky/DATA/CASTS/BHP.cxt": 2 };
+  function fresh(u) { return FIXED[u] ? u + "?fix=" + FIXED[u] : u; }
+  // SPLIT: path -> [part count, part size]; parts are fetched in parallel and joined
+  // I Spy Mystery's sound effects are MP3s inside the game files, which the engine would play as static: swa.js turns them into
+  // plain samples as each file arrives. Its SIZES says how big each file becomes, because the engine checks sizes against index.json.
+  var SWA = GAME !== "ispymystery" ? null : new Promise(function (res) {
+    var s = document.createElement("script");
+    s.src = "/swa.js"; s.onload = function () { res(window.ispySwa); };
+    s.onerror = function () { mark("swa.js didn't load: sound effects stay as they are"); res(null); };
+    document.head.appendChild(s);
+  });
+  function get(url, size) { return plain(url, getRaw(url, size)); }
+  function plain(url, p) {
+    if (!SWA || !/\.(cct|dcr)$/.test(url)) return p;
+    return Promise.all([p, SWA]).then(function (r) {
+      var z = r[1] && r[1].SIZES[url.split("/").pop()];
+      return z && z[0] === r[0].byteLength ? r[1].convert(r[0]) : r[0];
+    });
+  }
+  function indexFor(r) { // index.json with the converted sizes
+    if (!SWA || !r.ok) return r;
+    return Promise.all([r.json(), SWA]).then(function (x) {
+      for (var n in x[0]) { var z = x[1] && x[1].SIZES[n]; if (z && z[0] === x[0][n]) x[0][n] = z[1]; }
+      return new Response(JSON.stringify(x[0]), { status: 200, headers: { "content-type": "application/json" } });
+    });
+  }
+  function getRaw(url, size) {
+    var sp = SPLIT[url];
+    if (!sp) return getOne(url, size);
+    var parts = [];
+    for (var i = 0; i < sp[0]; i++)
+      parts.push(getOne(url + ".part" + i, i < sp[0] - 1 ? sp[1] : size - sp[1] * (sp[0] - 1)));
+    return Promise.all(parts).then(function (bufs) {
+      var n = bufs.reduce(function (t, b) { return t + b.byteLength; }, 0), out = new Uint8Array(n), o = 0;
+      bufs.forEach(function (b) { out.set(new Uint8Array(b), o); o += b.byteLength; });
+      return out.buffer;
+    });
+  }
+  function getOne(url, size) {
+    return realFetch(fresh(url)).then(function (r) {
+      if (!r.ok) throw new Error(url + ": HTTP " + r.status);
+      if (!r.body || !r.body.getReader) return r.arrayBuffer().then(function (b) { loaded += size; progress(); return b; });
+      var rd = r.body.getReader(), parts = [], got = 0;
+      return (function pump() {
+        return rd.read().then(function (x) {
+          if (x.done) {
+            var out = new Uint8Array(got), o = 0;
+            parts.forEach(function (c) { out.set(c, o); o += c.length; });
+            loaded += size - got; progress(); return out.buffer;
+          }
+          parts.push(x.value); got += x.value.length;
+          if (got <= size) { loaded += x.value.length; progress(); }
+          return pump();
+        });
+      })();
+    });
+  }
+  PRELOAD.forEach(function (e) {
+    var p = get(e[0] === "scummvm.wasm" ? "scummvm.wasm?v=" + BUILD : e[0], e[1]);
+    pending.set(e[0], p);
+    p.catch(function (err) { if (e[0] === "scummvm.wasm") fail(err); else pending.delete(e[0]); });
+  });
+  // the overlay stays up until the engine and the files it blocks on at boot (critical flag) are in
+  var critical = Promise.all(PRELOAD.filter(function (e) { return e[2]; })
+    .map(function (e) { return pending.get(e[0]).catch(function () {}); }));
+  // the HTTP FS fetches absolute URLs like /data/...; serve those from the prefetches (once each)
+  window.fetch = function (input, init) {
+    var u = typeof input === "string" ? input : (input && input.url) || "";
+    try { u = new URL(u, location.href).pathname; } catch (e) {}
+    var p = pending.get(u);
+    if (init && init.method && init.method !== "GET") return realFetch(input, init);
+    if (!p && SPLIT[u]) p = get(u, SPLIT[u][1] * SPLIT[u][0]);
+    if (!p && /\/index\.json$/.test(u)) return realFetch(input, Object.assign({}, init, { cache: "no-cache" })).then(indexFor);
+    if (!p && SWA && /\.(cct|dcr)$/.test(u)) p = plain(u, realFetch(input, init).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); }));
+    if (!p) return realFetch(FIXED[u] ? fresh(u) : input, init);
+    pending.delete(u);
+    return p.then(function (buf) {
+      return new Response(buf, { status: 200, headers: { "Content-Length": String(buf.byteLength) } });
+    }, function () { return realFetch(input, init); });
+  };
+
+  function fail(err) {
+    failed = true; overlay.hidden = false; overlay.classList.add("err"); btn.hidden = true;
+    txt.textContent = "Couldn't load the game: " + (err && err.message || err) + ". Reload the page to try again.";
+  }
+  window.addEventListener("error", function (e) { if (started) fail(e.message || e); });
+
+  // ==== picture size and zoom =========================================================================
+  // The game is 640x480 with things to tap right at its edges, which is hard at the edge of a phone. On touch screens the picture
+  // keeps clear of the screen edges, the buttons sit beside it, and it can be made bigger: buttons, or two fingers to zoom and move.
+  // Only CSS changes while zooming, so the engine never notices; it works out taps from where the canvas is on screen.
+  (function () {
+    var cv = $("canvas"), box = cv.parentNode, map = $("ispy-map"), dot = map.firstChild;
+    var touch = window.matchMedia && matchMedia("(hover: none) and (pointer: coarse)").matches || /[?&]touch/.test(location.search);
+    var bOut = $("ispy-out"), bKbd = $("ispy-kbd"), bIn = $("ispy-in"), bLess = $("ispy-less");
+    var probe = document.createElement("div");
+    probe.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";
+    document.body.appendChild(probe);
+    var STEPS = [1, 1.5, 2.1, 3], z = 1, px = 0, py = 0, A = null, fw = 0, fh = 0, vw = 0, vh = 0, vx = 0, vy = 0;
+    function put(b, x, y) { b.style.left = Math.round(x) + "px"; b.style.top = Math.round(y) + "px"; }
+    function layout() {
+      var W = innerWidth, H = innerHeight, c = getComputedStyle(probe), n = function (k) { return parseFloat(c[k]) || 0; };
+      var t = n("paddingTop"), r = n("paddingRight"), b = n("paddingBottom"), l = n("paddingLeft"), wide = W > H * 1.1, B = 50;
+      if (!touch) A = { x: l, y: t, w: W - l - r, h: H - t - b };
+      else if (wide) { l = Math.max(l, 6); r = Math.max(r, 6); A = { x: l + B + 8, y: Math.max(t, 10), w: W - l - r - 2 * B - 16 }; A.h = H - A.y - Math.max(b, 12); }
+      else { A = { x: Math.max(l, 10), y: Math.max(t, 10) + 4 }; A.w = W - A.x - Math.max(r, 10); A.h = H - A.y - Math.max(b, 12) - B - 16; }
+      var k = Math.min(A.w / 640, A.h / 480); fw = Math.floor(640 * k); fh = Math.floor(480 * k);
+      z = 1; px = py = 0;
+      cv.style.setProperty("width", fw + "px", "important"); cv.style.setProperty("height", fh + "px", "important");
+      if (touch) {
+        [bOut, bIn, bLess].forEach(function (x) { x.hidden = false; });
+        if (wide) {
+          put(bOut, l, A.y); put(bKbd, l, A.y + A.h - B); put(bIn, W - r - B, A.y); put(bLess, W - r - B, A.y + B + 12);
+          var mw = B - 4; map.style.width = mw + "px"; map.style.height = mw * .75 + "px"; put(map, W - r - B, A.y + A.h - mw * .75 - 6);
+        } else {
+          var y = A.y + A.h + 10, g = (W - 5 * B) / 6;
+          [bOut, bKbd, map, bLess, bIn].forEach(function (x, i) { put(x, g + i * (B + g), x === map ? y + 6 : y); });
+          map.style.width = B - 4 + "px"; map.style.height = (B - 4) * .75 + "px";
+        }
+      }
+      show();
+    }
+    function show() {
+      vw = Math.min(A.w, fw * z); vh = Math.min(A.h, fh * z);
+      // upright phones: keep the picture near the top, where the space below it is free for zooming
+      vx = Math.round(A.x + (A.w - vw) / 2); vy = Math.round(A.y + (A.h - vh) / 2);
+      px = Math.min(0, Math.max(vw - fw * z, px)); py = Math.min(0, Math.max(vh - fh * z, py));
+      box.style.left = vx + "px"; box.style.top = vy + "px"; box.style.width = vw + "px"; box.style.height = vh + "px";
+      cv.style.transform = z === 1 ? "none" : "translate(" + px + "px," + py + "px) scale(" + z + ")";
+      bIn.disabled = z >= STEPS[STEPS.length - 1] - .01; bLess.disabled = z <= 1.01; map.hidden = z <= 1.01;
+      dot.style.left = -px / fw / z * 100 + "%"; dot.style.top = -py / fh / z * 100 + "%"; dot.style.width = vw / fw / z * 100 + "%"; dot.style.height = vh / fh / z * 100 + "%";
+    }
+    // zoom keeping the picture point (gx, gy: 0..1) under the screen point (sx, sy), or in the middle
+    function zoomTo(nz, gx, gy, sx, sy) {
+      z = Math.max(1, Math.min(STEPS[STEPS.length - 1], nz)); if (z < 1.04) z = 1;
+      vw = Math.min(A.w, fw * z); vh = Math.min(A.h, fh * z); vx = A.x + (A.w - vw) / 2; vy = A.y + (A.h - vh) / 2;
+      px = (sx == null ? vw / 2 : sx - vx) - gx * fw * z; py = (sy == null ? vh / 2 : sy - vy) - gy * fh * z; show();
+    }
+    function at(sx, sy) { return [(sx - vx - px) / (fw * z), (sy - vy - py) / (fh * z)]; }
+    function step(d) {
+      var c = at(vx + vw / 2, vy + vh / 2), i;
+      if (d > 0) { for (i = 0; i < STEPS.length && STEPS[i] <= z + .05;) i++; i = Math.min(i, STEPS.length - 1); } else { for (i = STEPS.length - 1; i > 0 && STEPS[i] >= z - .05;) i--; }
+      zoomTo(STEPS[i], c[0], c[1]);
+    }
+    bIn.addEventListener("click", function () { step(1); }); bLess.addEventListener("click", function () { step(-1); });
+    // the little map: touch or drag it to look at another part of the picture
+    function mapMove(e) { var r = map.getBoundingClientRect(), c = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; zoomTo(z, c[0], c[1]); }
+    map.addEventListener("pointerdown", function (e) { e.preventDefault(); map.setPointerCapture(e.pointerId); mapMove(e); });
+    map.addEventListener("pointermove", function (e) { if (map.hasPointerCapture(e.pointerId)) mapMove(e); });
+
+    // Fingers. One finger on the picture is the game's mouse; two fingers zoom and move the picture; one finger beside it moves it too.
+    // The engine's own touch handling is bypassed because it only accepts quick taps (under 1/4 second), can't hold and drag, and
+    // when iOS cancels a touch (common near the screen edges) it takes every later tap for a two-finger one and stops responding.
+    var on = new Map(), pinch = null, side = null, last = null, own = false, queue = [], busy = false;
+    function send(type, x, y, down) {
+      own = true;
+      try {
+        cv.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType: "mouse", isPrimary: true, clientX: x, clientY: y,
+          button: type === "pointermove" ? -1 : 0, buttons: down ? 1 : 0, pressure: down ? .5 : 0 }));
+      } finally { own = false; }
+    }
+    // the game looks at the mouse a few dozen times a second, so moves, presses and releases are spaced out enough to be seen
+    function run(wait, f) { queue.push([wait, f]); if (!busy) next(); }
+    function next() { var q = queue.shift(); if (!q) { busy = false; return; } busy = true; setTimeout(function () { q[1](); next(); }, q[0]); }
+    function press(t) {
+      send("pointermove", t.x, t.y, false);
+      run(90, function () { if (t.dead) return; t.down = true; send("pointerdown", t.x0, t.y0, true); if (t.x !== t.x0 || t.y !== t.y0) send("pointermove", t.x, t.y, true); });
+    }
+    function release(t, cancel) {
+      if (cancel && !t.down) { t.dead = true; return; }
+      var x = t.x, y = t.y; // a cancelled press is let go away from whatever was pressed, so it doesn't count as a click
+      run(70, function () { if (t.dead) return; t.dead = true; if (cancel) { send("pointermove", vx + 2, vy + 2, true); x = vx + 2; y = vy + 2; } send("pointerup", x, y, false); });
+    }
+    function two() { var v = Array.from(on.values()), a = v[0], b = v[1]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
+    function stop(e) { e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); }
+    window.addEventListener("pointerdown", function (e) {
+      if (own || e.pointerType !== "touch" || !overlay.hidden) return;
+      var inGame = e.target === cv;
+      if (!inGame && e.target !== box && e.target !== document.body && e.target !== document.documentElement) return;
+      stop(e);
+      if (inGame && document.activeElement !== cv && document.activeElement !== $("ispy-kbdin")) cv.focus({ preventScroll: true });
+      if (e.isPrimary) on.clear(); // a first finger means no others are down, whatever we were told before
+      var t = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() };
+      on.set(e.pointerId, t);
+      if (on.size === 1) { pinch = side = last = null; if (inGame) { last = t; press(t); } else side = t; }
+      else if (on.size === 2) { if (last) release(last, true); side = last = null; var m = two(); pinch = { d: m.d, z: z, g: at(m.x, m.y) }; }
+    }, true);
+    window.addEventListener("pointermove", function (e) {
+      if (own) return; var t = on.get(e.pointerId); if (!t) return; stop(e);
+      var dx = e.clientX - t.x, dy = e.clientY - t.y; t.x = e.clientX; t.y = e.clientY;
+      if (pinch) { if (on.size === 2) { var m = two(); zoomTo(pinch.z * m.d / pinch.d, pinch.g[0], pinch.g[1], m.x, m.y); } }
+      else if (side === t) { px += dx; py += dy; show(); }
+      else if (last === t && t.down) send("pointermove", t.x, t.y, true);
+    }, true);
+    function up(e) {
+      if (own) return; var t = on.get(e.pointerId); if (!t) return; stop(e); on.delete(e.pointerId);
+      if (last === t) { release(t, e.type === "pointercancel"); last = null; }
+      if (side === t) side = null;
+      if (pinch && !on.size) pinch = null;
+    }
+    window.addEventListener("pointerup", up, true); window.addEventListener("pointercancel", up, true);
+    // carrying something to the edge of a zoomed picture moves the picture along
+    setInterval(function () {
+      if (!last || !last.down || z === 1 || performance.now() - last.t < 350) return;
+      var E = 34, sx = last.x < vx + E ? 1 : last.x > vx + vw - E ? -1 : 0, sy = last.y < vy + E ? 1 : last.y > vy + vh - E ? -1 : 0, ox = px, oy = py;
+      if (!sx && !sy) return; px += sx * 9; py += sy * 9; show(); if (ox !== px || oy !== py) send("pointermove", last.x, last.y, true);
+    }, 33);
+    // no page zoom from double taps or pinches
+    ["gesturestart", "dblclick"].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
+    document.addEventListener("touchmove", function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+
+    // runs before the engine's own resize handler (it is added later), so the engine measures the new size
+    window.addEventListener("resize", layout);
+    if (window.ResizeObserver) { var W0 = 0, H0 = 0; new ResizeObserver(function () { if (W0 && (innerWidth !== W0 || innerHeight !== H0)) window.dispatchEvent(new Event("resize")); W0 = innerWidth; H0 = innerHeight; }).observe(document.documentElement); }
+    window.addEventListener("orientationchange", function () { setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 350); });
+    layout();
+    window.ispyView = function () { return { z: z, view: [vx, vy, vw, vh], pic: [fw, fh], pan: [px, py] }; };
+
+    var leave = $("ispy-leave");
+    bOut.addEventListener("click", function () { leave.hidden = false; });
+    $("ispy-stay").addEventListener("click", function () { leave.hidden = true; });
+    $("ispy-go2").addEventListener("click", function () { // give the last changes a moment to reach the server
+      var go = function () { location.href = "/"; }; this.disabled = true; this.textContent = "Saving…"; setTimeout(go, 2500);
+      try { sync.flush().then(go, go); } catch (e) { go(); }
+    });
+  })();
+
+  // ==== on-screen keyboard ============================================================================
+  // iOS only shows its keyboard for a focused text field, inside a tap. The button focuses a hidden <input>; what is
+  // typed into it never reaches the field or SDL directly: each character is replayed on document as synthetic
+  // keydown/keypress/keyup (SDL2 reads key/code/keyCode/charCode from them). Shown on touch screens or with ?kbd.
+  (function () {
+    var kb = $("ispy-kbd"), inp = $("ispy-kbdin"), lastKey = 0;
+    if (!(window.matchMedia && matchMedia("(hover: none) and (pointer: coarse)").matches) && !/[?&]kbd/.test(location.search)) return;
+    kb.hidden = false;
+    function ev(type, key, code, keyCode, charCode, shift) {
+      var e = new KeyboardEvent(type, { key: key, code: code, shiftKey: !!shift, bubbles: true, cancelable: true });
+      var w = type === "keypress" ? charCode : keyCode;
+      Object.defineProperty(e, "keyCode", { get: function () { return type === "keypress" ? charCode : keyCode; } });
+      Object.defineProperty(e, "charCode", { get: function () { return type === "keypress" ? charCode : 0; } });
+      Object.defineProperty(e, "which", { get: function () { return w; } });
+      document.dispatchEvent(e);
+    }
+    var SPECIAL = { Enter: ["Enter", 13, 13], Backspace: ["Backspace", 8], Escape: ["Escape", 27], Tab: ["Tab", 9],
+      ArrowLeft: ["ArrowLeft", 37], ArrowUp: ["ArrowUp", 38], ArrowRight: ["ArrowRight", 39], ArrowDown: ["ArrowDown", 40] };
+    function special(k) {
+      var s = SPECIAL[k];
+      ev("keydown", k, s[0], s[1]);
+      if (s[2]) ev("keypress", k, s[0], s[2], s[2]);
+      ev("keyup", k, s[0], s[1]);
+    }
+    function char(c) {
+      var u = c.toUpperCase(), cc = c.charCodeAt(0), code = "", kc = 0, shift = false;
+      if (/[a-z]/i.test(c)) { code = "Key" + u; kc = u.charCodeAt(0); shift = c !== c.toLowerCase(); }
+      else if (/[0-9]/.test(c)) { code = "Digit" + c; kc = cc; }
+      else if (c === " ") { code = "Space"; kc = 32; }
+      ev("keydown", c, code, kc, 0, shift);
+      ev("keypress", c, code, cc, cc, shift);
+      ev("keyup", c, code, kc, 0, shift);
+    }
+    // real key events on the field stay off SDL; specials are replayed from keydown, text from beforeinput
+    inp.addEventListener("keydown", function (e) {
+      e.stopPropagation();
+      if (SPECIAL[e.key]) { e.preventDefault(); lastKey = performance.now(); special(e.key); }
+    });
+    inp.addEventListener("keypress", function (e) { e.stopPropagation(); });
+    inp.addEventListener("keyup", function (e) { e.stopPropagation(); });
+    inp.addEventListener("beforeinput", function (e) {
+      e.preventDefault();
+      if (e.inputType === "insertText" && e.data) Array.from(e.data).forEach(char);
+      // some keyboards send no keydown for backspace
+      else if (e.inputType === "deleteContentBackward" && performance.now() - lastKey > 100) special("Backspace");
+    });
+    inp.addEventListener("input", function () { inp.value = ""; });  // in case beforeinput wasn't cancelable
+    inp.addEventListener("focus", function () { kb.setAttribute("aria-pressed", "true"); });
+    inp.addEventListener("blur", function () { kb.setAttribute("aria-pressed", "false"); });
+    // focus must happen inside the tap; keep the button from stealing focus back first
+    kb.addEventListener("pointerdown", function (e) { e.preventDefault(); });
+    kb.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (document.activeElement === inp) inp.blur(); else inp.focus({ preventScroll: true });
+    });
+  })();
+
+  // ==== save sync ===================================================================================
+  // The engine keeps its config and saves in one IDBFS mount: IndexedDB database "/home/web_user", store
+  // FILE_DATA, key = absolute path, value = {timestamp: Date, mode, contents: Uint8Array} (emscripten libidbfs.js).
+  // At mount it copies that DB into memory, so files written to the DB before scummvm.js loads are what it sees.
+  // A second DB, "ispy-sync" (store "kv"), remembers per player: the hashes of the files last confirmed on the
+  // server ("synced"), and a stash of their files while another player owns the saves folder in this browser.
+  // Policy: the server is the source of truth, except files changed locally since the last confirmed sync
+  // (e.g. played offline): those win and are pushed. Files never synced from this browser are pushed when the
+  // server doesn't have them. "timestamps" (ScummVM bookkeeping, rewritten on every save) is never synced.
+  var SAVES = H + "/saves", API = "/api/saves/" + encodeURIComponent(USER), ME = USER.toLowerCase();
+  var IDBV = 21, DIR_MODE = 16895, FILE_MODE = 33206, PUSH_WAIT = 30000, POLL = 5000;
+  var SKIP = { timestamps: 1 };
+  var saveRange = window.IDBKeyRange && IDBKeyRange.bound(SAVES + "/", SAVES + "/￿");
+
+  function req2p(r) { return new Promise(function (res, rej) { r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); }
+  function tx2p(t) { return new Promise(function (res, rej) { t.oncomplete = function () { res(); }; t.onerror = t.onabort = function () { rej(t.error); }; }); }
+  function openDB(name, ver, upgrade) {
+    return new Promise(function (res, rej) {
+      var r = indexedDB.open(name, ver);
+      r.onupgradeneeded = function () { upgrade(r.result, r.transaction); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+      r.onblocked = function () { rej(new Error("IndexedDB blocked")); };
+    });
+  }
+  function openFS() { // same schema as IDBFS.getDB, so a fresh profile gets a DB the engine accepts
+    return openDB(H, IDBV, function (db, t) {
+      var st = db.objectStoreNames.contains("FILE_DATA") ? t.objectStore("FILE_DATA") : db.createObjectStore("FILE_DATA");
+      if (!st.indexNames.contains("timestamp")) st.createIndex("timestamp", "timestamp", { unique: false });
+    });
+  }
+  function openKV() { return openDB("ispy-sync", 1, function (db) { if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv"); }); }
+  function kvGet(db, k) { return req2p(db.transaction("kv").objectStore("kv").get(k)); }
+  function kvPut(db, k, v) { var t = db.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); return tx2p(t); }
+
+  function hash(u8) { // FNV-1a 32 + length: change detection only
+    var h = 0x811c9dc5;
+    for (var i = 0; i < u8.length; i++) { h ^= u8[i]; h = Math.imul(h, 16777619); }
+    return u8.length + ":" + (h >>> 0).toString(16);
+  }
+  function hashes(files) { var o = {}; for (var n in files) o[n] = hash(files[n]); return o; }
+  function b64(u8) { var s = ""; for (var i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+  function unb64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  // changes = files whose content differs from the synced hashes, plus null for synced files now gone
+  function diff(files, synced, withDeletes) {
+    var ch = {}, n;
+    for (n in files) if (!synced || synced[n] !== hash(files[n])) ch[n] = files[n];
+    if (synced && withDeletes !== false) for (n in synced) if (!(n in files)) ch[n] = null;
+    return ch;
+  }
+  function count(o) { return Object.keys(o).length; }
+  function body(changes) { var o = {}; for (var n in changes) o[n] = changes[n] === null ? null : b64(changes[n]); return JSON.stringify({ files: o }); }
+
+  function timed(url, opts, ms) {
+    var ac = window.AbortController && new AbortController(), t = ac && setTimeout(function () { ac.abort(); }, ms);
+    if (ac) opts.signal = ac.signal;
+    return realFetch(url, opts).finally(function () { clearTimeout(t); });
+  }
+  function apiGet(url) {
+    return timed(url || API, { cache: "no-store" }, 6000).then(function (r) {
+      if (!r.ok) throw new Error("GET saves: HTTP " + r.status);
+      return r.json();
+    }).then(function (j) {
+      var out = {};
+      for (var n in j.files || {}) if (!SKIP[n]) out[n] = unb64(j.files[n]);
+      return out;
+    });
+  }
+  function apiPut(changes, url, keepalive) {
+    var b = body(changes), opts = { method: "PUT", headers: { "content-type": "application/json" }, body: b };
+    if (keepalive && b.length < 60000) opts.keepalive = true; // keepalive bodies are capped at 64 KiB
+    return timed(url || API, opts, 15000).then(function (r) {
+      if (!r.ok) throw new Error("PUT saves: HTTP " + r.status);
+      return r.json();
+    });
+  }
+
+  // stored scummvm.ini (or "" when none): the engine only writes the shipped one when this is missing
+  function readIni(fsdb) {
+    return new Promise(function (res, rej) {
+      var g = fsdb.transaction("FILE_DATA").objectStore("FILE_DATA").get(H + "/scummvm.ini");
+      g.onerror = function () { rej(g.error); };
+      g.onsuccess = function () {
+        var v = g.result;
+        res(v && v.contents ? new TextDecoder().decode(v.contents) : "");
+      };
+    });
+  }
+  function iniSection(text, name) {
+    var out = null, cur = null;
+    text.split(/\r?\n/).forEach(function (l) {
+      var m = /^\s*\[(.*)\]\s*$/.exec(l), i = l.indexOf("=");
+      if (m) cur = m[1] === name && !out ? (out = {}) : null;
+      else if (cur && i > 0) cur[l.slice(0, i).trim()] = l.slice(i + 1).trim();
+    });
+    return out;
+  }
+  // true when the stored ini lacks this game's section or disagrees with the shipped one on any of its keys
+  function iniStale(stored, shipped) {
+    var want = iniSection(shipped, GAME), have = iniSection(stored, GAME);
+    if (!want) return false;
+    if (!have) return true;
+    return Object.keys(want).some(function (k) { return k !== "description" && have[k] !== want[k]; });
+  }
+
+  // read and replace the saves folder inside the engine's IndexedDB (before the engine has mounted it)
+  function readSaves(fsdb) {
+    var out = {}, st = fsdb.transaction("FILE_DATA").objectStore("FILE_DATA");
+    return new Promise(function (res, rej) {
+      var c = st.openCursor(saveRange);
+      c.onerror = function () { rej(c.error); };
+      c.onsuccess = function () {
+        var cur = c.result;
+        if (!cur) return res(out);
+        var name = cur.key.slice(SAVES.length + 1), v = cur.value;
+        if (name.indexOf("/") < 0 && !SKIP[name] && v && v.contents) out[name] = new Uint8Array(v.contents);
+        cur.continue();
+      };
+    });
+  }
+  function writeSaves(fsdb, files, dropIni) {
+    var t = fsdb.transaction("FILE_DATA", "readwrite"), st = t.objectStore("FILE_DATA"), now = new Date();
+    if (dropIni) st.delete(H + "/scummvm.ini");
+    st.delete(saveRange);
+    st.put({ timestamp: now, mode: DIR_MODE }, SAVES);
+    for (var n in files) st.put({ timestamp: now, mode: FILE_MODE, contents: files[n] }, SAVES + "/" + n);
+    return tx2p(t);
+  }
+
+  var sync = { user: USER, synced: undefined, online: null, pushing: false, dirtySince: 0, nextTry: 0, backoff: PUSH_WAIT,
+    pushes: 0, lastError: null, kv: null };
+  window.ispySync = sync;
+  function saveState() { if (sync.kv) kvPut(sync.kv, "user:" + ME, { name: USER, synced: sync.synced || null }).catch(function () {}); }
+
+  var cfgReset = (function () {
+    var keep = /[?&]keepconfig/.test(location.search);
+    return !keep && lsGet("ispyCfgVer") !== CFGVER;
+  })();
+  var serverP = apiGet().then(function (f) { sync.online = true; return f; }, function (e) { sync.online = false; sync.lastError = String(e); return null; });
+  // the home page keeps a copy of each player's saves (cache "ispy-saves") for a first start on this device without internet
+  function keptSaves() {
+    if (!window.caches) return Promise.resolve(null);
+    return caches.open("ispy-saves").then(function (c) { return c.match(API); }).then(function (r) { return r && r.json(); }).then(function (j) {
+      if (!j) return null; var out = {};
+      for (var n in j.files || {}) if (!SKIP[n]) out[n] = unb64(j.files[n]);
+      return out;
+    }).catch(function () { return null; });
+  }
+
+  // Runs before scummvm.js is loaded. Never rejects: on any failure the engine boots with what's in IndexedDB.
+  var prep = (window.indexedDB ? Promise.all([openFS(), openKV()]) : Promise.reject(new Error("no IndexedDB"))).then(function (dbs) {
+    var fsdb = dbs[0], kv = dbs[1];
+    sync.kv = kv;
+    var iniCheck = cfgReset || /[?&]keepconfig/.test(location.search) ? Promise.resolve() : Promise.all([readIni(fsdb), realFetch("scummvm.ini", { cache: "no-cache" })
+      .then(function (r) { return r.ok ? r.text() : ""; })]).then(function (r) {
+      if (r[0] && iniStale(r[0], r[1])) { cfgReset = true; mark("stored scummvm.ini is out of date for " + GAME + ": reset"); }
+    }).catch(function (e) { mark("ini check failed: " + e); });
+    return Promise.all([readSaves(fsdb), kvGet(kv, "owner"), kvGet(kv, "user:" + ME), iniCheck]).then(function (r) {
+      var cur = r[0], owner = r[1], mine = r[2] || { name: USER, synced: null, files: null };
+      var local;
+      if (!owner || owner.key === ME) {
+        local = cur; // ours, or saves from before per-player sync: adopted by the first player to log in here
+      } else {
+        // another player's saves: stash them under that player, push their unsynced changes if we can
+        local = mine.files || {};
+        return kvGet(kv, "user:" + owner.key).then(function (prev) {
+          prev = prev || { name: owner.name, synced: null };
+          prev.files = cur;
+          var ch = diff(cur, prev.synced, true);
+          var stashed = kvPut(kv, "user:" + owner.key, prev);
+          if (count(ch)) {
+            apiPut(ch, "/api/saves/" + encodeURIComponent(prev.name)).then(function () {
+              prev.synced = hashes(cur); return kvPut(kv, "user:" + owner.key, prev);
+            }).catch(function (e) { mark("sync: couldn't push " + prev.name + "'s saves yet: " + e); });
+          }
+          return stashed.then(function () { return [local, mine]; });
+        });
+      }
+      return [local, mine];
+    }).then(function (lm) {
+      var local = lm[0], mine = lm[1];
+      return serverP.then(function (server) {
+        return server || mine.synced || count(local) ? server : keptSaves();
+      }).then(function (server) {
+        var result, changes = {};
+        sync.synced = mine.synced || null;
+        if (server) {
+          changes = diff(local, mine.synced, true);
+          if (!mine.synced) for (var n in changes) if (n in server) delete changes[n]; // never synced here: server wins
+          result = Object.assign({}, server);
+          for (n in changes) { if (changes[n] === null) delete result[n]; else result[n] = changes[n]; }
+          sync.synced = hashes(server);
+          mark("sync: " + count(server) + " save file(s) from " + (sync.online ? "server" : "the copy on this device") + (count(changes) ? ", " + count(changes) + " local change(s) to push" : ""));
+        } else {
+          result = local;
+          mark("sync: server unreachable (" + sync.lastError + "), playing on the local copy");
+        }
+        return writeSaves(fsdb, result, cfgReset).then(function () {
+          if (cfgReset) lsSet("ispyCfgVer", CFGVER);
+          fsdb.close();
+          return kvPut(kv, "owner", { key: ME, name: USER });
+        }).then(function () {
+          return kvPut(kv, "user:" + ME, { name: USER, synced: sync.synced, files: null });
+        }).then(function () {
+          if (server && sync.online && count(changes)) push(changes, false);
+        });
+      });
+    });
+  }).catch(function (e) { mark("sync: setup failed: " + e); });
+
+  // live saves folder (emscripten FS global) -> {name: Uint8Array}
+  function scan() {
+    var F = window.FS, out = {};
+    if (!F || !F.readdir) return null;
+    try {
+      F.readdir(SAVES).forEach(function (n) {
+        if (n === "." || n === ".." || SKIP[n]) return;
+        var p = SAVES + "/" + n;
+        if (F.isFile(F.stat(p).mode)) out[n] = F.readFile(p);
+      });
+    } catch (e) { return null; }
+    return out;
+  }
+  function push(changes, keepalive) {
+    if (sync.pushing && !keepalive) return Promise.resolve(false);
+    if (!keepalive) sync.pushing = true;
+    var hs = {}; for (var n in changes) hs[n] = changes[n] === null ? null : hash(changes[n]);
+    return apiPut(changes, null, keepalive).then(function () {
+      sync.synced = sync.synced || {};
+      for (var n in hs) { if (hs[n] === null) delete sync.synced[n]; else sync.synced[n] = hs[n]; }
+      sync.online = true; sync.pushes++; sync.backoff = PUSH_WAIT; sync.lastError = null;
+      mark("sync: pushed " + count(hs) + " file(s)");
+      saveState();
+      return true;
+    }, function (e) {
+      sync.online = false; sync.lastError = String(e);
+      sync.nextTry = Date.now() + sync.backoff; sync.backoff = Math.min(sync.backoff * 2, 300000);
+      mark("sync: push failed (" + e + "), retrying later");
+      return false;
+    }).finally(function () { if (!keepalive) sync.pushing = false; });
+  }
+  // changes since the last confirmed sync; when this browser never reached the server, send everything (no deletes)
+  function localChanges() { var f = scan(); return f && diff(f, sync.synced, !!sync.synced); }
+  // Called every POLL ms while playing: push once changes have waited PUSH_WAIT (a max-wait, not a resetting
+  // debounce: the game autosaves every 20s, and identical rewrites produce no changes at all).
+  function tick(force) {
+    if (sync.synced === undefined || sync.pushing) return Promise.resolve(false);
+    var ch = localChanges();
+    if (!ch || !count(ch)) { sync.dirtySince = 0; return Promise.resolve(true); }
+    var now = Date.now();
+    if (!sync.dirtySince) sync.dirtySince = now;
+    if (!force && (now - sync.dirtySince < PUSH_WAIT || now < sync.nextTry)) return Promise.resolve(false);
+    return push(ch, false).then(function (ok) { if (ok) sync.dirtySince = 0; return ok; });
+  }
+  sync.flush = function () { return tick(true); };
+  sync.pending = function () { var c = localChanges(); return c ? Object.keys(c) : null; };
+  function onHide() {
+    if (sync.synced === undefined) return;
+    var ch = localChanges();
+    if (ch && count(ch)) push(ch, true);
+  }
+  window.addEventListener("pagehide", onHide);
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") onHide(); else { sync.nextTry = 0; tick(true); } });
+  window.addEventListener("online", function () { sync.nextTry = 0; tick(true); });
+
+  // ---- start
+  var wasm = pending.get("scummvm.wasm");
+  pending.delete("scummvm.wasm");
+  // compile while the start screen is up; emscripten then only instantiates (Module.instantiateWasm)
+  var compiled = wasm.then(function (buf) { mark("engine downloaded"); return WebAssembly.compile(buf); });
+  compiled.then(function () { engineReady = true; mark("engine compiled"); maybeBoot(); }, fail);
+  Module.instantiateWasm = function (imports, ok) {
+    compiled.then(function (mod) { return WebAssembly.instantiate(mod, imports).then(function (inst) { ok(inst, mod); }); })
+      .catch(fail);
+    return {};
+  };
+  var booted = false;
+  function maybeBoot() {
+    if (!started || !engineReady || booted || failed) return;
+    booted = true;
+    prep.then(function () {
+      mark("booting engine");
+      var s = document.createElement("script");
+      s.src = "scummvm.js?v=" + BUILD;
+      s.onerror = function () { fail("scummvm.js failed to load"); };
+      document.body.appendChild(s);
+      setInterval(tick, POLL);
+      critical.then(function () {
+        if (failed) return;
+        overlay.hidden = true; mark("overlay hidden");
+        if (loaded < total) mini.hidden = false;
+      });
+    });
+  }
+  function start(how) {
+    if (started || failed) return;
+    started = true; mark("start (" + how + ")");
+    // unlock audio inside the gesture: a context created and resumed now lets later ones play
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC && how === "click") { var c = new AC(); c.resume().then(function () { c.close(); }); }
+    } catch (e) {}
+    btn.hidden = true; overlay.style.cursor = "progress";
+    progress();
+    maybeBoot();
+  }
+  overlay.addEventListener("click", function () { start("click"); });
+  document.addEventListener("keydown", function (e) { if (!started && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); start("click"); } });
+  btn.focus({ preventScroll: true });
+  // no click needed when the browser already allows audio (autoplay policy / prior engagement)
+  try {
+    if (navigator.getAutoplayPolicy && navigator.getAutoplayPolicy("audiocontext") === "allowed") start("autoplay");
+    else {
+      var AC0 = window.AudioContext || window.webkitAudioContext, probe = AC0 && new AC0();
+      if (probe) {
+        if (probe.state === "running") start("autoplay");
+        probe.close && probe.close();
+      }
+    }
+  } catch (e) {}
+  if (/[?&]autostart/.test(location.search)) start("param");
+  progress();
+})();
+</script>
+</body></html>

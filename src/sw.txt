@@ -1,0 +1,39 @@
+// I Spy offline support. Pages: internet first, saved copy when there is none. Game files: saved copy first (see "Save for offline"
+// on the home page, which fills FILES). Saves (/api/) always go straight to the server; the game page itself copes when that fails.
+const SHELL = "ispy-shell", FILES = "ispy-files";
+const PAGES = ["/", "/scummvm", "/swa.js", "/offline.json", "/manifest.json", "/scummvm.ini"];
+const EXTRA = ["/favicon.svg", "/icon-180.png", "/icon-192.png"];
+const ALIAS = { "/index.html": "/", "/scummvm.html": "/scummvm" };
+self.addEventListener("install", (e) => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(SHELL).then((c) => Promise.all([...PAGES, ...EXTRA].map((p) => c.add(new Request(p, { cache: "no-cache" })).catch(() => {})))));
+});
+self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+async function fromNet(path, ms) {
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
+  try {
+    const r = await fetch(path, { cache: "no-cache", signal: ac.signal });
+    if (r.ok) { const copy = r.clone(); (await caches.open(SHELL)).put(path, copy).catch(() => {}); }
+    return r;
+  } finally { clearTimeout(t); }
+}
+async function page(path) {
+  const saved = await caches.match(path, { cacheName: SHELL });
+  try {
+    const r = await fromNet(path, saved ? 5000 : 60000);
+    return r.ok || !saved ? r : saved;
+  } catch (e) { if (saved) return saved; throw e; }
+}
+async function file(req, path) {
+  const c = await caches.open(FILES);
+  // the engine's two files must belong together, so those match on their full address including the build number
+  const hit = /^\/scummvm\.(js|wasm)$/.test(path) ? await c.match(req.url) : await c.match(path, { ignoreSearch: true });
+  return hit || (await caches.match(path, { cacheName: SHELL })) || fetch(req);
+}
+self.addEventListener("fetch", (e) => {
+  const u = new URL(e.request.url);
+  if (u.origin !== location.origin || e.request.method !== "GET" || u.pathname.startsWith("/api/") || e.request.headers.has("x-ispy-save")) return;
+  let p = u.pathname; try { p = ALIAS[p] || p; } catch (x) {}
+  if (PAGES.includes(p)) e.respondWith(page(p));
+  else if (/^\/(data|thumbs)\/|^\/scummvm\.(js|wasm)$|^\/(favicon\.svg|icon-\d+\.png)$/.test(p)) e.respondWith(file(e.request, p));
+});
