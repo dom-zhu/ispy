@@ -125,7 +125,12 @@ html,body{overscroll-behavior:none;touch-action:none;-webkit-user-select:none;us
       orig(s);
     };
   }
-  Module.printErr = limited(function (s) { console.error(s); });
+  var gameOver = null, quiet = limited(function (s) { console.error(s); });
+  Module.printErr = function (s) {
+    // Treasure Hunt's last step after its closing credits: putting the monitor's resolution back, which fails here and leaves a black screen
+    if (gameOver && GAME === "ispytreasure" && /undefined handler 'mResetResolution'/.test(s)) gameOver();
+    return quiet.apply(this, arguments);
+  };
   Module.print = limited(function (s) { console.log(s); });
   Module.setStatus = function () {};
   Module.locateFile = function (p) { return p + "?v=" + BUILD; };
@@ -144,23 +149,41 @@ html,body{overscroll-behavior:none;touch-action:none;-webkit-user-select:none;us
     if (p >= 1 && !mini.hidden) setTimeout(function () { mini.hidden = true; }, 300);
   }
   // Files corrected on the server (src/patches.js). Browsers keep /data for a week, so bump the number when a fix changes.
-  var FIXED = { "/data/games/ispyfantasy/DATA/CASTS/BHP.cxt": 2, "/data/games/ispyspooky/DATA/CASTS/BHP.cxt": 2 };
+  var FIXED = { "/data/games/ispyfantasy/DATA/CASTS/BHP.cxt": 3, "/data/games/ispyspooky/DATA/CASTS/BHP.cxt": 3, "/data/games/ispytreasure/DATA/casts/BHP.cxt": 3 };
   function fresh(u) { return FIXED[u] ? u + "?fix=" + FIXED[u] : u; }
+  // Two files too big to correct on the server are corrected here: [offset, original bytes, corrected bytes].
+  //  - the engine stopped with an error when a masked picture slid completely out of view (Treasure's display case and binoculars):
+  //    the four checks in copyRectToSurface() now just skip the drawing
+  //  - Fantasy, castle: the half-round key hung far away from the finger and could never be put down (wrong centre point)
+  var EDITS = {
+    "scummvm.wasm": [
+      [8760514, "41f88e02419a940a41830241f7d913100000", "0f0101010101010101010101010101010101"], [8760533, "4191b20e419a940a41840241f7d913100000", "0f0101010101010101010101010101010101"],
+      [8760552, "41ccb10e419a940a41850241f7d913100000", "0f0101010101010101010101010101010101"], [8760571, "41d88e02419a940a41860241f7d913100000", "0f0101010101010101010101010101010101"]],
+    "/data/games/ispyfantasy/DATA/CASTS/S.cxt": [[404518, "570090", "16000d"]]
+  };
+  function corrected(url, buf) {
+    var ed = EDITS[url.split("?")[0]]; if (!ed) return buf;
+    var u = new Uint8Array(buf), hex = function (o, n) { for (var s = ""; n--; o++) s += (u[o] < 16 ? "0" : "") + u[o].toString(16); return s; };
+    if (!ed.every(function (e) { return hex(e[0], e[1].length / 2) === e[1]; })) { mark("not corrected, a different build: " + url); return buf; }
+    ed.forEach(function (e) { for (var i = 0; i < e[2].length; i += 2) u[e[0] + i / 2] = parseInt(e[2].substr(i, 2), 16); });
+    return buf;
+  }
   // SPLIT: path -> [part count, part size]; parts are fetched in parallel and joined
   // I Spy Mystery's sound effects are MP3s inside the game files, which the engine would play as static: swa.js turns them into
-  // plain samples as each file arrives. Its SIZES says how big each file becomes, because the engine checks sizes against index.json.
-  var SWA = GAME !== "ispymystery" ? null : new Promise(function (res) {
+  // plain samples as each file arrives. It also repairs Mystery's buttons and pictures in three of the games. Its SIZES says how big each file becomes, because the engine checks sizes against index.json.
+  var SWA = GAME === "ispyfantasy" ? null : new Promise(function (res) {
     var s = document.createElement("script");
     s.src = "/swa.js"; s.onload = function () { res(window.ispySwa); };
-    s.onerror = function () { mark("swa.js didn't load: sound effects stay as they are"); res(null); };
+    s.onerror = function () { mark("swa.js didn't load: files stay as they are"); res(null); };
     document.head.appendChild(s);
   });
-  function get(url, size) { return plain(url, getRaw(url, size)); }
+  var CASTS = /\.(cct|dcr|cxt)$/;
+  function get(url, size) { return plain(url, getRaw(url, size).then(function (b) { return corrected(url, b); })); }
   function plain(url, p) {
-    if (!SWA || !/\.(cct|dcr)$/.test(url)) return p;
+    if (!SWA || !CASTS.test(url)) return p;
     return Promise.all([p, SWA]).then(function (r) {
-      var z = r[1] && r[1].SIZES[url.split("/").pop()];
-      return z && z[0] === r[0].byteLength ? r[1].convert(r[0]) : r[0];
+      var n = url.split("/").pop(), z = r[1] && r[1].SIZES[n];
+      return z && z[0] === r[0].byteLength ? r[1].convert(r[0], n) : r[0];
     });
   }
   function indexFor(r) { // index.json with the converted sizes
@@ -217,7 +240,7 @@ html,body{overscroll-behavior:none;touch-action:none;-webkit-user-select:none;us
     if (init && init.method && init.method !== "GET") return realFetch(input, init);
     if (!p && SPLIT[u]) p = get(u, SPLIT[u][1] * SPLIT[u][0]);
     if (!p && /\/index\.json$/.test(u)) return realFetch(input, Object.assign({}, init, { cache: "no-cache" })).then(indexFor);
-    if (!p && SWA && /\.(cct|dcr)$/.test(u)) p = plain(u, realFetch(input, init).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); }));
+    if (!p && SWA && CASTS.test(u)) p = plain(u, realFetch(FIXED[u] ? fresh(u) : input, init).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); }));
     if (!p) return realFetch(FIXED[u] ? fresh(u) : input, init);
     pending.delete(u);
     return p.then(function (buf) {
@@ -692,6 +715,25 @@ html,body{overscroll-behavior:none;touch-action:none;-webkit-user-select:none;us
   window.addEventListener("pagehide", onHide);
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") onHide(); else { sync.nextTry = 0; tick(true); } });
   window.addEventListener("online", function () { sync.nextTry = 0; tick(true); });
+
+  // When a game ends (its Quit button, or the end of the credits), the engine falls back to its own menu, where games can be removed.
+  // It then puts its own name in the page title: cover the picture, save, and go to our own list of games instead.
+  (function () {
+    var phase = 0; // 1: engine starting, 2: game running, 3: leaving
+    gameOver = function () {
+      if (phase === 3) return;
+      phase = 3; mark("game ended");
+      var c = document.createElement("div"); c.style.cssText = "position:fixed;inset:0;z-index:12;background:#000"; document.body.appendChild(c);
+      var go = function () { location.replace("/"); }, save = function () { return sync.flush().then(function (ok) { if (ok) go(); else setTimeout(save, 400); }, go); };
+      setTimeout(go, 4000); setTimeout(save, 500); // half a second for the game's last save
+    };
+    new MutationObserver(function () {
+      var engine = /^ScummVM\b/.test(document.title);
+      if (engine && phase === 0) phase = 1;
+      else if (!engine && phase === 1) phase = 2;
+      else if (engine && phase === 2) gameOver();
+    }).observe(document.head, { subtree: true, childList: true, characterData: true });
+  })();
 
   // ---- start
   var wasm = pending.get("scummvm.wasm");

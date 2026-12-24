@@ -10,6 +10,7 @@
   "run_worker_first": [
     "/api/*",
     "/data/games/ispyfantasy/DATA/CASTS/BHP.cxt",
-    "/data/games/ispyspooky/DATA/CASTS/BHP.cxt"
+    "/data/games/ispyspooky/DATA/CASTS/BHP.cxt",
+    "/data/games/ispytreasure/DATA/casts/BHP.cxt"
   ]
 }
