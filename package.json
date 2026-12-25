@@ -7,7 +7,8 @@
     "build": "node tools/build.mjs",
     "live-manifest": "node tools/live_manifest.mjs",
     "serve": "node tools/serve.mjs 8080",
-    "test": "node test/saves.test.mjs"
+    "test": "node test/saves.test.mjs && node test/unchanged.mjs",
+    "test:games": "node test/games.mjs"
   },
   "devDependencies": {
     "blake3-wasm": "^2.1.5",

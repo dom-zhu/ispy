@@ -13,7 +13,7 @@ const cfg = JSON.parse(readFileSync("site.config.json", "utf8")), f = new FormDa
 const files = JSON.parse(readFileSync("assets.manifest.json", "utf8")); for (const n of cfg.pages) delete files["/" + n];
 const up = await call("/assets-upload-session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ manifest: files }) });
 if (!up.jwt || up.buckets?.flat().length) throw Error("Cloudflare is missing some game files; run the original full deploy, or npm run live-manifest");
-const names = { js: "application/javascript+module", html: "text/plain", txt: "text/plain", json: "text/plain", svg: "text/plain", b64: "text/plain" };
+const names = { js: "application/javascript+module", html: "text/plain", txt: "text/plain", json: "text/plain", svg: "text/plain", b64: "text/plain", ini: "text/plain" };
 f.set("metadata", JSON.stringify({ main_module: "worker.js", compatibility_date: cfg.compatibility_date, assets: { jwt: up.jwt, config: { _headers: cfg.headers, run_worker_first: cfg.run_worker_first } }, bindings: [{ type: "assets", name: "ASSETS" }, { type: "kv_namespace", name: "SAVES", namespace_id: cfg.saves_kv }] }));
 for (const [d, n] of [...readdirSync("src").map((n) => ["src", n]), ...cfg.pages.map((n) => ["site", n])]) f.set(n, new Blob([readFileSync(`${d}/${n}`)], { type: names[n.split(".").pop()] }), n);
 const v = await call("/versions", { method: "POST", body: f }); console.log("uploaded version:", v.id, "#" + v.number);

@@ -4,7 +4,8 @@
   "pages": [
     "index.html",
     "scummvm.html",
-    "manifest.json"
+    "manifest.json",
+    "scummvm.ini"
   ],
   "headers": "/data/*\n  Cache-Control: public, max-age=604800\n/thumbs/*\n  Cache-Control: public, max-age=86400\n",
   "run_worker_first": [

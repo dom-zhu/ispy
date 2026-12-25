@@ -1,0 +1,42 @@
+{
+ "ispytreasure": {
+  "build": "620a4601db 5",
+  "loading": "5f572fc3b88a8cce",
+  "corrections": "995cbd14e90262b0",
+  "worker": "17db8d48b28f7df4",
+  "split": "e6e45e06920bbbe7",
+  "settings": "4a78429758b7ab4f",
+  "sound": "f3970e7d464f04b8",
+  "files": "1f1f3bd588e9a65f"
+ },
+ "ispyspooky": {
+  "build": "620a4601db 5",
+  "loading": "8c82555ab5c2d824",
+  "corrections": "995cbd14e90262b0",
+  "worker": "51f9096af188d257",
+  "split": "18676d15b69091e0",
+  "settings": "a8310a81238d7662",
+  "sound": "f3970e7d464f04b8",
+  "files": "fef518545d4a1730"
+ },
+ "ispyfantasy": {
+  "build": "620a4601db 5",
+  "loading": "6c7ab6345a665a16",
+  "corrections": "054389178e080b36",
+  "worker": "d3bc16313f46e5b9",
+  "split": "6e5a4058ceed215a",
+  "settings": "275948679c998e3f",
+  "sound": false,
+  "files": "6e9beca8d6e4c0e1"
+ },
+ "ispymystery": {
+  "build": "620a4601db 5",
+  "loading": "12e67913aad4d743",
+  "corrections": "995cbd14e90262b0",
+  "worker": "44136fa355b3678a",
+  "split": "44c19917d012f204",
+  "settings": "9944712095c43632",
+  "sound": "f3970e7d464f04b8",
+  "files": "e753ec3da4a0e3f3"
+ }
+}

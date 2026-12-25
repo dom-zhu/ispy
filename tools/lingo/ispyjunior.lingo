@@ -1,0 +1,206 @@
+=== DATA\ISPYMAIN3.DXR | parent | 46 | 1
+-- leaving a riddle picture: a misspelt name there stops the engine for good
+on mCleanUp me
+  blankSpriteList(pMagGlassAlloc)
+  blankSpriteList(pNameObjectAlloc)
+  mCleanUp(pCurRiddle)
+end
+=== DATA\ISPYMAIN3.DXR | parent | 28 | 1
+-- buttons: "go" inside call() doesn't wait for the new frame here and the next screen's buttons stay without scripts, so the two that change screen are called directly
+on mouseDown me
+  global gHelpObj
+  set s to the pSprite of me
+  mSetMouseMem(gHelpObj)
+  if pEnabled then
+    set the member of sprite s to pDownMember
+    if pDownSound <> 0 then puppetSnd(1, pDownSound)
+    updateStage()
+    if pEvent = #mouseDown then press(me, s)
+    repeat while isDown()
+    end repeat
+    if rollOver(s) then
+      if pEnabled then set the member of sprite s to pRollMember
+      if pStickMode then mStick(me)
+      if pUpSound <> 0 then puppetSnd(1, pUpSound)
+      updateStage()
+      if pEvent = #mouseUp then press(me, s)
+    end if
+  end if
+  FLUSH()
+end
+on press me, s
+  if pCallMethod = #mGoHome then
+    mGoHome(pCallObject)
+  else if pCallMethod = #mClickStopButt then
+    mClickStopButt(pCallObject)
+  else
+    call(pCallMethod, pCallObject, s, pNeutMember, the mouseH, the mouseV)
+  end if
+end
+=== DATA\ISPYMAIN3.DXR | score | 26 | 1
+-- after a help hand was shown, its sprite (120) has no script left on the next screen and this is called without an object
+on makeDumb me
+  if objectp(me) then set the ancestor of me to 0
+end
+=== DATA\ISPYMAIN3.DXR | parent | 41 | 1
+-- FileExists() doesn't see saved files here, so they are simply opened; all are in one folder: a player's own pictures are called MYO-player-name
+on isOldPlayer me, n
+  return 1
+end
+on mGetSaved me, path, o
+  global gFileObj
+  set gFileObj to new(xtra("fileio"))
+  openFile(gFileObj, path, 1)
+  if status(gFileObj) = 0 then
+    cacheFile(gFileObj)
+    readLine()
+    readProps(o)
+    closeFile(gFileObj)
+  end if
+  set gFileObj to 0
+end
+on RestoreGame me, n
+  mGetSaved(me, pSaveGamePath & n, me)
+end
+on restoreArt me, n, o
+  mGetSaved(me, mGetMyPath(me) & n, o)
+end
+on mGetMyPath me
+  global gPlayer
+  return "C:\MYO-" & gPlayer & "-"
+end
+-- on the way back to the shelf: save (the original saved only when the player stopped the game)
+on playTransSound me, s
+  global gPlayer
+  set d to getaProp(pTranSoundList, s)
+  if not voidp(d) then puppetSnd(1, d)
+  if s = #master then savegame(me, gPlayer)
+end
+=== DATA\ISPYMAIN3.DXR | movie | 22 | 1
+-- a sprite whose locH, locV or rect was ever set would never get its scripts on the next screens (patterns -> make your own died): give all back to the score
+on blankSpriteRange a, b
+  repeat with s = a to b
+    blankSprite(s)
+    if b = 120 then puppetSprite s, 0
+  end repeat
+end
+on ReadDirectoryContentsIntoList Folder
+  set L to []
+  set k to offset("MYO-", Folder)
+  set q to EMPTY
+  if k then set q to char k to 99 of Folder
+  repeat with i = 1 to 999
+    set n to getNthFileNameInFolder("C:\", i)
+    if n = EMPTY then exit repeat
+    if k and n starts q then append(L, char length(q) + 1 to 99 of n)
+    if k or n contains "-" or n = "DATA" or n = "Xtras" then next repeat
+    append(L, n)
+  end repeat
+  sort(L)
+  return L
+end
+-- deleteAll doesn't exist here (picking up a toy that was already put on the picture)
+on insertIntoList L, k, v
+  addAt(L, k, v)
+end
+=== DATA\ISPYMAIN3.DXR | parent | 55 | 1
+-- list of names: scrolling a text, locVToLinePos and colouring one line don't work here. All names are kept in an unused property, 6 lines of 23 are shown
+property pUpArrowSound_A, pCurScroll, pCurLine
+on mLoadList me, L
+  set pUpArrowSound_A to L
+  initField(me, pListMember, pListFieldProps)
+  mFill(me, 0)
+end
+on mFill me, k
+  set pCurScroll to k
+  set t to EMPTY
+  repeat with i = k + 1 to min(k + 6, count(pUpArrowSound_A))
+    put getAt(pUpArrowSound_A, i) & RETURN after t
+  end repeat
+  set the text of member pListMember to t
+end
+on getListText me
+  set t to EMPTY
+  repeat with n in pUpArrowSound_A
+    put n & RETURN after t
+  end repeat
+  return t
+end
+on isTextRem me
+  return count(pUpArrowSound_A) > pCurScroll + 6
+end
+on mScrollUp me
+  repeat while isDown() and isTextRem(me)
+    mScrollTo(me, pCurScroll + 1)
+  end repeat
+end
+on mScrollDown me
+  repeat while isDown() and pCurScroll > 0
+    mScrollTo(me, pCurScroll - 1)
+  end repeat
+end
+on mScrollTo me, k
+  mFill(me, k)
+  set pCurLine to 0
+  setScrollArrows(me)
+  UStage(the timer + 12)
+end
+on mouseDownList me
+  repeat while isDown()
+  end repeat
+  set k to max(the mouseV - pLineMemberV, 0) / 23 + 1
+  set n to the text of member pListMember
+  set n to line k of n
+  if k < 7 and n <> EMPTY and n <> " " then
+    mHideIPointer(me)
+    setNameText(me, n)
+    set pCurLine to k
+    mSetCursor(me)
+    sendCallBackMethod(me)
+  end if
+  updateStage()
+  FLUSH()
+end
+on clearListSelection me
+  set pCurLine to 0
+end
+=== DATA\ISPYMAIN3.DXR | parent | 42 | 1
+-- save at every new picture too
+on doTransition me
+  global gPacketDaddy, gPlayer
+  updateStage()
+  if pArrowActive then
+    mSetSectionVal(gPacketDaddy, pSectionName, #lastPacket, pPacketID)
+    savegame(gPacketDaddy, gPlayer)
+  end if
+end
+=== DATA\ISPYMAIN3.DXR | parent | 50 | 1
+-- the engine's sprite constraint puts the carried piece off the screen: keep it on the picture by hand
+property pCurPatternType
+on mGrab me, theChan, thisMember, mH, mV
+  if not rollOver(theChan) then exit
+  SetGrabCursor()
+  set m to getSpriteNum(theChan)
+  set c to the pDragChan of me
+  set pCurPatternType to getAt(pOutSideTypes, getPos(pOutSideMembers, m))
+  set p to getLocFromRect(the rect of sprite theChan)
+  setMember(theChan, gBlank)
+  setMember(c, getAt(pDragMembers, pCurPatternType))
+  puppetSnd(1, getAt(pPatternSoundList, pCurPatternType))
+  set the ink of sprite c to 36
+  set the loc of sprite c to p
+  updateStage()
+  set d to point(mH, mV) - p
+  repeat with k = 0 to 1
+    repeat while isDown() <> k
+      set the loc of sprite c to point(max(70, min(640, the mouseH)), the mouseV) - d
+      updateStage()
+    end repeat
+  end repeat
+  mDropObject(me, theChan, m, p)
+  set the ink of sprite c to 8
+end
+=== DATA\ISPYMAIN3.DXR | parent | 30 | 1
+-- "make your own picture" sends mShow to its toys, which have none: this engine then runs another script's mShow and dies
+on mShow me
+end

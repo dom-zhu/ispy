@@ -1,8 +1,7 @@
 <!doctype html>
-<!-- site/index.html: the homepage at "/". tools/webbuild.sh copies it to web/index.html and replaces [{"id": "ispytreasure", "name": "I Spy Treasure Hunt", "tagline": "Search a seaside town for hidden treasure.", "thumb": "thumbs/ispytreasure.png?v=821a0272"}, {"id": "ispyspooky", "name": "I Spy Spooky Mansion Deluxe", "tagline": "Explore a haunted house full of riddles.", "thumb": "thumbs/ispyspooky.png?v=911aca44"}, {"id": "ispyfantasy", "name": "I Spy Fantasy", "tagline": "Find hidden things in a land of make-believe.", "thumb": "thumbs/ispyfantasy.png?v=d7812b97"}, {"id": "ispymystery", "name": "I Spy Mystery", "tagline": "Solve picture riddles to crack the case.", "thumb": "thumbs/ispymystery.png?v=093e7efd"}]
-     with [{id, name, tagline, theme, thumb|null}] (thumb only when work/games/<id>.png exists).
-     "Login" is a name only (no password): it's stored in localStorage ("ispyUser") and the player
-     (scummvm.html, tools/weblauncher.html) loads and syncs that name's saves through /api/saves/<name>. -->
+<!-- site/index.html: the homepage at "/". GAMES below is the list of cards ({id, name, tagline, thumb}).
+     "Login" is a name only (no password): it's stored in localStorage ("ispyUser") and the player (scummvm.html) loads and syncs that
+     name's saves through /api/saves/<name>. -->
 <html lang=en>
 <head>
 <meta charset=utf-8>
@@ -308,12 +307,18 @@ footer{text-align:center;color:#b9cadb;font-size:13px;margin-top:34px}
 </script>
 <script>
 (function () {
-  var GAMES = [{"id": "ispytreasure", "name": "I Spy Treasure Hunt", "tagline": "Search a seaside town for hidden treasure.", "thumb": "thumbs/ispytreasure.png?v=821a0272"}, {"id": "ispyspooky", "name": "I Spy Spooky Mansion Deluxe", "tagline": "Explore a haunted house full of riddles.", "thumb": "thumbs/ispyspooky.png?v=911aca44"}, {"id": "ispyfantasy", "name": "I Spy Fantasy", "tagline": "Find hidden things in a land of make-believe.", "thumb": "thumbs/ispyfantasy.png?v=d7812b97"}, {"id": "ispymystery", "name": "I Spy Mystery", "tagline": "Solve picture riddles to crack the case.", "thumb": "thumbs/ispymystery.png?v=093e7efd"}];
+  var GAMES = [{"id": "ispytreasure", "name": "I Spy Treasure Hunt", "tagline": "Search a seaside town for hidden treasure.", "thumb": "thumbs/ispytreasure.png?v=821a0272"}, {"id": "ispyspooky", "name": "I Spy Spooky Mansion Deluxe", "tagline": "Explore a haunted house full of riddles.", "thumb": "thumbs/ispyspooky.png?v=911aca44"}, {"id": "ispyfantasy", "name": "I Spy Fantasy", "tagline": "Find hidden things in a land of make-believe.", "thumb": "thumbs/ispyfantasy.png?v=d7812b97"}, {"id": "ispymystery", "name": "I Spy Mystery", "tagline": "Solve picture riddles to crack the case.", "thumb": "thumbs/ispymystery.png?v=093e7efd"},
+    {"id": "ispyschool", "name": "I Spy School Days", "tagline": "Lift the desk lid and find what's inside.", "thumb": "thumbs/ispyschool.png?v=0ec41731"},
+    {"id": "ispyjunior", "name": "I Spy Junior", "tagline": "Shorter riddles on a shelf full of toys.", "thumb": "thumbs/ispyjunior.png?v=fbc771c5"},
+    {"id": "ispypuppet", "name": "I Spy Junior: Puppet Playhouse", "tagline": "Riddles, puppets and props on stage.", "thumb": "thumbs/ispypuppet.png?v=ce7f34f3"}];
   var THEMES = {
     ispytreasure: "linear-gradient(135deg,#3f8fc0,#1f4f7a)",
     ispyspooky: "linear-gradient(135deg,#6b4a9b,#2a1b45)",
     ispyfantasy: "linear-gradient(135deg,#3fa58a,#1d5a5f)",
-    ispymystery: "linear-gradient(135deg,#b5523f,#4a1c1c)"
+    ispymystery: "linear-gradient(135deg,#b5523f,#4a1c1c)",
+    ispyschool: "linear-gradient(135deg,#b9792f,#5a3110)",
+    ispyjunior: "linear-gradient(135deg,#2f63d0,#152f73)",
+    ispypuppet: "linear-gradient(135deg,#c23a3a,#6a1414)"
   };
   var USER_RE = /^[A-Za-z0-9][A-Za-z0-9 _.-]{0,23}$/;
   var $ = function (id) { return document.getElementById(id); };

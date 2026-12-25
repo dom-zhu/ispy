@@ -1,0 +1,328 @@
+=== DATA\globals.cxt | movie | 37 | 2
+-- the engine lists saved games in the top folder and without ".txt"; the pictures of My I Spy are called @player@name
+on ReadDirectoryContentsIntoList Folder
+  global gPlayer
+  set L to []
+  set k to "@" & gPlayer & "@"
+  set m to the number of chars in k
+  repeat with i = 1 to 999
+    set n to getNthFileNameInFolder("C:\", i)
+    if n = EMPTY then exit repeat
+    set my to Folder contains "Make Your Own"
+    if my and char 1 to m of n = k then append(L, char m + 1 to 99 of n)
+    if not my and n <> "DATA" and n <> "Xtras" and char 1 of n <> "@" then append(L, StripEvilChar(n))
+  end repeat
+  sort(L)
+  return L
+end
+-- the engine's own one never finds a saved game, so nothing was read back
+on FileExists f
+  set x to new(xtra("fileio"))
+  openFile(x, f, 1)
+  set e to status(x)
+  closeFile(x)
+  if e = 0 then return 0
+  return -37
+end
+=== DATA\globals.cxt | movie | 23 | 2
+-- the original leaves by running past its last frame, which starts the game again here
+on NavExit
+  savegame()
+  sound stop 1
+  quit()
+end
+-- the paper with the names is puppeted while it slides away, so that the score puts it back for the next player
+on slideTop
+  preloadMember(member 257)
+  setPuppets([2], 1)
+  repeat while the top of sprite 2 < 485
+    set t to the timer + 3
+    set the locV of sprite 2 to the locV of sprite 2 + 8
+    repeat with i = 11 to 20
+      set the locV of sprite i to the locV of sprite i + 8
+    end repeat
+    UStage(t)
+  end repeat
+  setPuppets([2, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], 0)
+  go(the frame + 1)
+end
+-- the mouseLine is -1 and the textHeight 1 here; lines are 16 high
+on ClickInNameListField
+  global gFirstLetterInNameFieldFlag, gJustSelctedFromList, gFTPF
+  set t to the text of member 218
+  set k to (the mouseV - the top of sprite 6 + the scrollTop of member 218) / 16 + 1
+  if k > the number of lines in t then exit
+  set n to line k of t
+  if n = EMPTY or n = " " then exit
+  set gFirstLetterInNameFieldFlag to 0
+  set gJustSelctedFromList to 1
+  set gFTPF to 0
+  set the text of member 219 to n
+  EnableButton()
+  HideIPointer()
+end
+=== DATA\globals.cxt | movie | 17 | 2
+-- the engine doesn't pass clicks on to the pictures inside a film loop: which of members a..z (all placed at 320, cy) is at h, v?
+on PicAt a, z, cy, h, v
+  set d to 99999
+  set k to 0
+  repeat with i = a to z
+    set p to the regPoint of member i of castLib 1
+    set r to the rect of member i of castLib 1
+    set w to getAt(r, 3) - getAt(r, 1)
+    set q to getAt(r, 4) - getAt(r, 2)
+    set x to abs(320 - getAt(p, 1) + getAt(r, 1) + w / 2 - h)
+    set y to abs(cy - getAt(p, 2) + getAt(r, 2) + q / 2 - v)
+    if x * 2 < w and y * 2 < q and x * x + y * y < d then
+      set d to x * x + y * y
+      set k to i
+    end if
+  end repeat
+  return k
+end
+-- Hoops asks for its members by this number, but only sets a local variable of that name (without it: the arrows of the shared cast)
+on initGame
+  global gHoopsCastLibNum
+  set gHoopsCastLibNum to 1
+  initChalkVars()
+  InitMyVars()
+  initNatureGlobals()
+  initBreakerGlobals()
+  InitHoopObjects()
+  InitPopperObjects()
+  initWoodBlockGlobals()
+  initCLASSGlobals()
+end
+-- clicks made while a handler ran are dropped (until the timeout, which timeoutPlay = 1 would keep from coming), but not keys; the game is saved about once a minute (a page can be closed at any time)
+on FLUSH
+  global gSavedAt, oldkeyD
+  PCFlush()
+  set the timeoutPlay to 0
+  set the keyDownScript to oldkeyD
+  if voidp(gSavedAt) then set gSavedAt to the ticks
+  if the ticks - gSavedAt > 3600 then
+    savegame()
+    set gSavedAt to the ticks
+  end if
+  set the timeoutLapsed to 0
+end
+=== DATA\globals.cxt | movie | 42 | 2
+on NavMainMenu
+  global gMovieName
+  savegame()
+  set gMovieName to "ISPYMAIN4"
+  Navigate("Main")
+end
+=== DATA\globals.cxt | parent | 200 | 2
+property pCurrentFieldEdit, pCurrentFieldEditChan
+on mSelectField me
+  set pCurrentFieldEditChan to the clickOn
+  set pCurrentFieldEdit to the memberNum of sprite pCurrentFieldEditChan
+end
+-- there is no microphone here
+on mMyRecord me
+  sound stop 1
+  FLUSH()
+end
+=== DATA\MY.dxr | movie | 2 | 1
+on ClearMyISpy
+  global gMyItemManager, gMyPic
+  mClear(gMyItemManager)
+  set gMyPic to 0
+end
+-- the scraps and letters lie in film loops, a page each; the list has the first piece of every page
+on mouseDown
+  global gBinOpen, gBinObjList
+  if gBinOpen <> 1 and gBinOpen <> 2 then exit
+  set h to the mouseH
+  set v to the mouseV
+  set x to h - 192 * gBinOpen + 130
+  if v > 288 and (x < 22 or x > 160) then exit
+  set n to the pCurrPiecesMem of getAt(gBinObjList, gBinOpen) - 108
+  set f to [126, 139, 149, 167, 186, 199, 213, 223, 233, 248, 263, 275, 285, 298, 308, 317, 325]
+  set k to PicAt(getAt(f, n), getAt(f, n + 1) - 2, 486, h, v)
+  if k then getPiece(gBinOpen, k + 23 - n - 147 * gBinOpen)
+end
+-- a field that is editable shows as an empty white box, so none is
+on ShowMyStuff
+  global gMyItemManager, gMyRiddleManager
+  showCurrBackground()
+  mShowRiddle(gMyRiddleManager)
+  NoBox()
+  mRestorePieces(gMyItemManager)
+end
+on MyScrollRiddle d
+  global gMyRiddleManager
+  mMyScrollRiddle(gMyRiddleManager, d)
+  NoBox()
+end
+on NoBox
+  global gMyRiddleManager
+  set m to the pCurrentFieldEdit of gMyRiddleManager
+  if m then set the editable of member m of castLib 1 to 0
+end
+-- typed letters don't get into the riddle's fields by themselves (the main screen clears the keyDownScript)
+on MyKeys
+  global gMyRiddleManager
+  dontPassEvent()
+  if the keyCode = 53 then NavMainMenu()
+  set m to the pCurrentFieldEdit of gMyRiddleManager
+  set x to charToNum(the key)
+  if m = 0 then exit
+  set t to the text of member m of castLib 1
+  if t = " " then set t to EMPTY
+  if x = 8 or x = 127 then
+    set t to char 1 to the number of chars in t - 1 of t
+  else
+    if x < 32 or x > 122 or the number of chars in t > 23 then exit
+    set t to t & the key
+  end if
+  set the text of member m of castLib 1 to t
+  updateStage()
+end
+on AllocateSoundXtra showAlertFlag
+  global gSoundObj
+  set gSoundObj to 0
+end
+=== DATA\MY.dxr | score | 19 | 1
+on exitFrame
+  initMyISpy()
+  set the keyDownScript to "MyKeys"
+end
+=== DATA\MY.dxr | movie | 14 | 1
+-- the original asks for a name in a second window, which doesn't run here: a picture is called player01, player02 ... instead.
+-- Save writes the picture that is on the page (a new one after Clear), Load shows the saved ones in turn.
+-- all files are in one folder: a picture's file is @player@name ("@" can't be typed in a name)
+on MyPics
+  global gPlayer
+  set L to []
+  set k to "@" & gPlayer & "@"
+  set m to the number of chars in k
+  repeat with i = 1 to 999
+    set n to getNthFileNameInFolder("C:\", i)
+    if n = EMPTY then exit repeat
+    if char 1 to m of n = k then append(L, char m + 1 to 99 of n)
+  end repeat
+  sort(L)
+  return L
+end
+on SaveMyISpy
+  global gPlayer, gMyPic, gMyItemManager, gCurrMyBack, gMyRiddleManager, gRiddFieldTextList, gTextBuff
+  if voidp(gMyPic) or gMyPic = 0 then set gMyPic to count(MyPics()) + 1
+  set n to gPlayer & char 1 to (gMyPic < 10) of "0" & gMyPic
+  SaveMyFields()
+  set gTextBuff to EMPTY
+  WriteObject(gMyItemManager)
+  WriteObject(gCurrMyBack)
+  WriteObject(gMyRiddleManager)
+  WriteObject(gRiddFieldTextList)
+  set f to new(xtra("fileio"))
+  createFile(f, "C:\@" & gPlayer & "@" & n)
+  openFile(f, "C:\@" & gPlayer & "@" & n, 2)
+  writeString(f, gTextBuff)
+  closeFile(f)
+  alert("Your I Spy picture is saved: " & n)
+end
+on LoadMyISpy
+  global gPlayer, gMyPic, gFileObj, gMyItemManager, gCurrMyBack, gMyRiddleManager, gRiddFieldTextList
+  set L to MyPics()
+  if L = [] then
+    alert(gPlayer & ", you have not yet saved any I SPY pictures. There is nothing to load.")
+    exit
+  end if
+  if voidp(gMyPic) then set gMyPic to 0
+  set gMyPic to gMyPic mod count(L) + 1
+  set gFileObj to new(xtra("fileio"))
+  openFile(gFileObj, "C:\@" & gPlayer & "@" & getAt(L, gMyPic), 1)
+  cacheFile(gFileObj)
+  closeFile(gFileObj)
+  mClear(gMyItemManager)
+  readProps(gMyItemManager)
+  set gCurrMyBack to value(readLine())
+  readProps(gMyRiddleManager)
+  set gRiddFieldTextList to value(readLine())
+  LoadMyFields()
+  ShowMyStuff()
+end
+on PrintMyISpy
+  beep()
+end
+=== DATA\POPPER.dxr | movie | 4 | 1
+on PopperPrint
+  beep()
+end
+=== DATA\globals.cxt | parent | 304 | 2
+property pSoundNumOffset, pCNSPointCstList, pClickNStickList, pRiddleWObjectMemberNumList
+-- the original looked at the packet of Nature Walk here and could put the piece in the wrong place of the list
+on mDrag me, chan, startPt, art
+  global gClassPacketNum, gClassCastLibNum, gBlank
+  set d to 32
+  set empty32 to the member of sprite d
+  set piece to the member of sprite chan
+  set hc to [the number of member 5 of castLib 2, the number of member 6 of castLib 2]
+  set dx to the width of member art of castLib gClassCastLibNum / 2
+  set dy to 8 + the height of member art of castLib gClassCastLibNum / 2
+  set t0 to the timer
+  set the cursor of sprite chan to hc
+  set the cursor of sprite d to hc
+  setMember(chan, gBlank, 2)
+  setMember(d, art, gClassCastLibNum)
+  set the loc of sprite d to startPt
+  puppetSnd(1, 37 + pSoundNumOffset)
+  updateStage()
+  set held to not (the mouseUp)
+  set go1 to the stillDown
+  repeat while go1
+    set the locH of sprite d to stageConstrainHNS(the mouseH, 56 + dx, 8 + dx)
+    set the locV of sprite d to stageConstrainV(the mouseV, dy)
+    updateStage()
+    set go1 to the stillDown
+  end repeat
+  if not held or the timer - t0 < 20 then
+    repeat while not (the mouseDown)
+      set the locH of sprite d to stageConstrainHNS(the mouseH, 56 + dx, 8 + dx)
+      set the locV of sprite d to stageConstrainV(the mouseV, dy)
+      updateStage()
+    end repeat
+  end if
+  SetHandCursor()
+  set the cursor of sprite d to 0
+  puppetSnd(1, 36 + pSoundNumOffset)
+  updateStage()
+  set z to 25
+  if gClassPacketNum = 5 then set z to 75
+  set p to getAt(pCNSPointCstList, chan - 9)
+  set ok to abs(the locH of sprite d - the locH of p) < z and abs(the locV of sprite d - the locV of p) < z
+  if not ok then slide(d, the locH of startPt, the locV of startPt, 8, 4)
+  set the loc of sprite d to point(320, 485)
+  set the member of sprite d to empty32
+  set the loc of sprite chan to point(320, 485)
+  if ok then
+    set m to getPropAt(pCNSPointCstList, chan - 9)
+    setMember(chan, m, gClassCastLibNum)
+    puppetSnd(1, 38 + pSoundNumOffset)
+    updateStage()
+    setAt(pClickNStickList, chan - 9, 0)
+    setAt(pRiddleWObjectMemberNumList, chan - 9, m)
+    set the cursor of sprite chan to 0
+    return 1
+  end if
+  set the member of sprite chan to piece
+  puppetSnd(1, 39 + pSoundNumOffset)
+  updateStage()
+  repeat while soundBusy(1)
+  end repeat
+  set the cursor of sprite chan to [the number of member 3 of castLib 2, the number of member 4 of castLib 2]
+  return 0
+end
+=== DATA\BREAKER.dxr | movie | 1 | 1
+on mouseUp
+  global gIsBraekerStageUp, gWordModeFlag
+  set h to the mouseH
+  set v to the mouseV
+  if h < 58 or v > 364 then exit
+  if h > 564 and v > 338 then exit
+  set b to 60 + 27 * gWordModeFlag
+  set k to PicAt(b + 1, b + 26, 240, h + 8, v - 177 + 360 * (1 - gIsBraekerStageUp))
+  if k then BreakerClickLet(k - b)
+end

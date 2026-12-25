@@ -1,0 +1,182 @@
+=== DATA\ISPYMAIN5.DIR | movie | 18 | 1
+on startMovie
+  global gCodePath
+  set gCodePath to the moviePath & "CASTS\BHP.CST"
+  set the fileName of castLib 2 to gCodePath
+  INIT_START()
+  INIT_MAIN()
+end
+=== DATA\BHP.CST | parent | 155 | 2
+-- the riddle strip slides in and out: "point < point" is false here when one coordinate is equal, so the strip stayed below the screen
+on mAnim me, theDirection, audio
+  playSound(audio)
+  repeat with i = 1 to 50
+    mMove(me, pMoveOffset / 50 * theDirection)
+    UStage(the milliSeconds + 10)
+  end repeat
+  repeat while soundBusy(1)
+  end repeat
+end
+=== DATA\BHP.CST | parent | 93 | 2
+-- listp(point) is 0 here, so the original wrote empty lines for places; one file per player, one line per saved property
+on mPut me, objs, path
+  set t to pVersion & RETURN
+  repeat with o in objs
+    repeat with p in the pSavedList of o
+      put string(getaProp(o, p)) & RETURN after t
+    end repeat
+  end repeat
+  set f to new(xtra("fileio"))
+  openFile(f, path, 2)
+  writeString(f, t)
+  closeFile(f)
+end
+on mGet me, objs, path
+  set f to new(xtra("fileio"))
+  openFile(f, path, 1)
+  if status(f) <> 0 then exit
+  set t to readFile(f)
+  closeFile(f)
+  set i to 1
+  repeat with o in objs
+    repeat with p in the pSavedList of o
+      set i to i + 1
+      set s to line i of t
+      set v to getaProp(o, p)
+      if s = EMPTY or s = string(v) then next repeat
+      if symbolp(v) then
+        set v to symbol(s)
+      else if stringp(v) then
+        set v to s
+      else if integerp(v) then
+        set v to integer(s)
+      else
+        set v to value(s)
+      end if
+      setaProp(o, p, v)
+    end repeat
+  end repeat
+end
+on mSave me
+  if pCurFile <> EMPTY then mPut(me, pObjectGlob, pFileDir & pCurFile)
+end
+on mRestore me
+  mGet(me, pObjectGlob, pFileDir & pCurFile)
+end
+on mSaveMYO me, L, n
+  mPut(me, L, getMYOGamePath() & n)
+end
+on mRestoreMYO me, L, n
+  mGet(me, L, getMYOGamePath() & n)
+end
+=== DATA\BHP.CST | movie | 72 | 2
+-- all saved files are in one folder here: a player's own pictures are called MYO-player-name
+on getMYOGamePath
+  return "C:\MYO-" & getPlayer() & "-"
+end
+-- the original ran off the end of the film to stop
+on doshutDown
+  saveGame()
+  doShutDownNoSave()
+end
+on doShutDownNoSave
+  global gCurScreen
+  waitCursor()
+  sound stop 1
+  setGameOver()
+  FLUSH()
+  mHide(gCurScreen)
+  set gCurScreen to 0
+  updateStage()
+  quit()
+end
+=== DATA\BHP.CST | movie | 74 | 2
+on ReadDirectoryContentsIntoList Folder
+  set L to []
+  set k to offset("MYO-", Folder)
+  set q to EMPTY
+  if k then set q to char k to 99 of Folder
+  repeat with i = 1 to 999
+    set n to getNthFileNameInFolder("C:\", i)
+    if n = EMPTY then exit repeat
+    if k and n starts q then append(L, char length(q) + 1 to 99 of n)
+    if k or n contains "-" or n = "DATA" or n = "Xtras" then next repeat
+    append(L, n)
+  end repeat
+  sort(L)
+  return L
+end
+=== DATA\BHP.CST | parent | 109 | 2
+-- the mouseLine is always -1 here and a field's scrollTop does nothing: the whole list is kept in pSavedList (unused before) and only the lines on view are put in the field; pCurScroll counts lines
+property pSavedList, pCurScroll, pCurLine, pLineH, pSprite, pMember
+on lineH me
+  if pLineH < 20 then return 14
+  return 20
+end
+on rows me
+  if pLineH < 20 then return 7
+  return 4
+end
+on mGetMouseLine me
+  return (the mouseV - the top of sprite pSprite) / lineH(me) + 1
+end
+on mLoadList me, L
+  set pSavedList to L
+  set pCurScroll to 0
+  mSetScroll(me)
+  if count(L) then mSetFull(me)
+end
+on mSetScroll me
+  set t to EMPTY
+  repeat with i = pCurScroll + 1 to min(count(pSavedList), pCurScroll + rows(me))
+    put getAt(pSavedList, i) & RETURN after t
+  end repeat
+  put " " after t
+  mInit(me)
+  set the text of member pMember to t
+  set pCurLine to 0
+end
+on mMaxScroll me
+  return pCurScroll + rows(me) >= count(pSavedList)
+end
+on mGetLineCount me
+  return count(pSavedList)
+end
+on step me, n
+  repeat while isDown()
+    if n > 0 and mMaxScroll(me) then exit repeat
+    if n < 0 and pCurScroll < 1 then exit repeat
+    set pCurScroll to pCurScroll + n
+    mSetScroll(me)
+    mSetArrows(me)
+    UStage(the milliSeconds + 300)
+  end repeat
+  updateStage()
+end
+on mDownArrowButt me
+  step(me, 1)
+end
+on mUpArrowButt me
+  step(me, -1)
+end
+=== DATA\BHP.CST | parent | 126 | 2
+-- coming back to the stage: save (the original saved only when the player stopped the game)
+on mPlayTransSound me
+  saveGame()
+end
+=== DATA\BHP.CST | parent | 151 | 2
+property pRiddleWorldSolved
+on mTestForRiddleWorldDone me
+  set s to 1
+  repeat with o in mGetPuzzleList(me)
+    set s to min(mHasBeenSolved(o), s)
+  end repeat
+  if s then set pRiddleWorldSolved to 1
+  saveGame()
+end
+=== DATA\BHP.CST | parent | 134 | 2
+-- no printer here: asking for one stopped the game with all buttons off
+on mPrintScreen me
+  mEnable(me)
+  setMouseRupt()
+end

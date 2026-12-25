@@ -1,7 +1,7 @@
 // The Worker's saves, backups and restore, with a pretend clock and store.   node --test test/saves.test.mjs
 import test from "node:test"; import assert from "node:assert/strict"; import { existsSync } from "node:fs"; import { build } from "esbuild";
 const flat = { name: "flat", setup(b) { b.onResolve({ filter: /^\.\// }, (a) => { if (a.kind === "entry-point") return; for (const d of ["src", "site"]) { const p = `${process.cwd()}/${d}/${a.path.slice(2)}`; if (existsSync(p)) return { path: p }; } return { path: a.path, namespace: "none" }; }); b.onLoad({ filter: /.*/, namespace: "none" }, () => ({ contents: "export default ''" })); } };
-const { outputFiles: [o] } = await build({ entryPoints: ["src/worker.js"], bundle: true, write: false, format: "esm", plugins: [flat], loader: { ".html": "text", ".txt": "text", ".json": "text", ".b64": "text" } });
+const { outputFiles: [o] } = await build({ entryPoints: ["src/worker.js"], bundle: true, write: false, format: "esm", plugins: [flat], loader: { ".html": "text", ".txt": "text", ".json": "text", ".b64": "text", ".ini": "text" } });
 const W = (await import("data:text/javascript;base64," + Buffer.from(o.text).toString("base64"))).default;
 const H = 3600e3, real = Date.now; let now = Date.UTC(2030, 0, 1, 9);
 Date.now = () => now; test.after(() => { Date.now = real; });

@@ -4,7 +4,7 @@
 import http from "node:http"; import { existsSync, readFileSync } from "node:fs"; import { build } from "esbuild"; import { buildClient, buildOffline } from "./build.mjs";
 await buildClient(); await buildOffline();
 const flat = { name: "flat", setup(b) { b.onResolve({ filter: /^\.\// }, (a) => { for (const d of ["src", "site"]) { const p = `${process.cwd()}/${d}/${a.path.slice(2)}`; if (existsSync(p)) return { path: p }; } }); } };
-const { outputFiles: [o] } = await build({ entryPoints: ["src/worker.js"], bundle: true, write: false, format: "esm", plugins: [flat], loader: { ".html": "text", ".txt": "text", ".svg": "text", ".json": "text", ".b64": "text" } });
+const { outputFiles: [o] } = await build({ entryPoints: ["src/worker.js"], bundle: true, write: false, format: "esm", plugins: [flat], loader: { ".html": "text", ".txt": "text", ".svg": "text", ".json": "text", ".b64": "text", ".ini": "text" } });
 const W = (await import("data:text/javascript;base64," + Buffer.from(o.text).toString("base64"))).default, O = process.env.ORIGIN, cfg = JSON.parse(readFileSync("site.config.json"));
 const kv = new Map(), seed = process.argv[3] && readFileSync(process.argv[3], "utf8"); let offline = false;
 const env = { SAVES: { get: async (k) => JSON.parse(kv.get(k) ?? (k.startsWith("saves:") && seed || "null")), put: async (k, v) => { kv.set(k, v); }, delete: async (k) => { kv.delete(k); } }, ASSETS: { fetch: async (q) => { const r = await fetch(O + new URL(q.url).pathname, { method: q.method }); const h = new Headers(r.headers); if (/^\/data\//.test(new URL(q.url).pathname)) h.set("cache-control", "public, max-age=604800"); return new Response(r.body, { status: r.status, headers: h }); } } };

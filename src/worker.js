@@ -2,6 +2,7 @@ import PATCHES from "./patches.js";
 import HOME from "./index.html";
 import PLAYER from "./scummvm.html";
 import SAVES_JS from "./saves.txt";
+import INI from "./scummvm.ini";
 import SWA from "./swa.txt";
 import SW from "./sw.txt";
 import OFFLINE from "./offline.json";
@@ -97,7 +98,7 @@ async function patched(request, env, p) {
 }
 const text = (body, type) => new Response(body, { headers: { "content-type": type + "; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate" } });
 const page = (html) => text(html.replace("<!--saves-->", () => "<script>\n" + SAVES_JS + "</script>"), "text/html");
-const TEXTS = { "/swa.js": [SWA, "text/javascript"], "/sw.js": [SW, "text/javascript"], "/offline.json": [OFFLINE, "application/json"], "/manifest.json": [MANIFEST, "application/manifest+json"] };
+const TEXTS = { "/scummvm.ini": [INI, "text/plain"], "/swa.js": [SWA, "text/javascript"], "/sw.js": [SW, "text/javascript"], "/offline.json": [OFFLINE, "application/json"], "/manifest.json": [MANIFEST, "application/manifest+json"] };
 const ICONS = { "/icon-180.png": I180, "/icon-192.png": I192, "/icon-512.png": I512 };
 
 export default {
