@@ -29,7 +29,7 @@ The web page around four old I Spy games, played in the browser with [ScummVM](h
 - Progress goes online while playing, when a game closes, and whenever the home page is opened. The home page says "All progress saved" or "Waiting for internet".
 - The online copy wins, except for files changed on this device since it last synced (played offline).
 - Before a new visit's first change (3 hours after the last one), before another device's changes, at least daily, and before going back, the Worker keeps a copy of what was there: `backup:<player>:<id>` in KV, listed in the player's own record. It keeps the newest 6 and the last one of each of the last 10 days played.
-- "Grown-ups: go back to an earlier save" at the bottom of the home page brings one back, for all games or one. That can be undone the same way.
+- "Go back to an earlier save" at the bottom of the home page brings one back, for all games or one. That can be undone the same way.
 - `GET /api/backups/<player>`, `POST /api/restore/<player>` with `{"id": "...", "game": "ispyfantasy"}` (`game` is optional).
 - Tests: `npm test`.
 

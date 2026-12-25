@@ -185,7 +185,7 @@ footer{text-align:center;color:#b9cadb;font-size:13px;margin-top:34px}
       <div class=grid id=grid></div>
     </section>
   </main>
-  <footer>Your saved games follow your name to any device.<br><button class=link id=back type=button hidden>Grown-ups: go back to an earlier save</button></footer>
+  <footer>Your saved games follow your name to any device.<br><button class=link id=back type=button hidden>Go back to an earlier save</button></footer>
 </div>
 <dialog id=earlier class=panel aria-labelledby=earlier-h>
   <h2 id=earlier-h>Go back to an earlier save</h2>
@@ -445,7 +445,7 @@ footer{text-align:center;color:#b9cadb;font-size:13px;margin-top:34px}
       return ispySaves.backups(n);
     }).then(function (j) {
       list = j;
-      p.textContent = msg || (j.backups.length ? "Choose how " + n + "'s games should be. Nothing is lost: how things are now is kept in this list too." : "Nothing here for " + n + " yet. A copy is kept each time " + n + " comes back to play.");
+      p.textContent = msg || (j.backups.length ? "Choose a save to go back to. Nothing is lost: how things are now is kept in this list too." : "Nothing here yet. A copy is kept each time you come back to play.");
       drawList();
     }).catch(function () { p.textContent = "This needs internet. Try again when you're connected."; });
   }
@@ -462,7 +462,7 @@ footer{text-align:center;color:#b9cadb;font-size:13px;margin-top:34px}
       return ispySaves.restore(n, b.id, g);
     }).then(function (server) {
       if (window.ispyOffline) ispyOffline.keep(n, server);
-      return openList("Done. " + n + " now has the save from " + at.replace("unknown", "an unknown") + " for " + what + ". To undo it, choose the newest save below.");
+      return openList("Done. You're back to the save from " + at.replace("unknown", "an unknown") + " for " + what + ". To undo it, choose the newest save below.");
     }, function (x) {
       err.textContent = x.message === "open" ? "Close the game in the other tab first." : x.status === 404 ? "That save isn't there any more." : "That didn't work, and nothing was changed. Check the internet and try again.";
     }).then(function () { busy = false; $("earlier-go").disabled = false; });
