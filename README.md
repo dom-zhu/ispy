@@ -5,6 +5,7 @@ The web page around four old I Spy games, played in the browser with [ScummVM](h
 - `site/index.html` the home page: who's playing, pick a game, save a game to play without internet
 - `site/scummvm.html` the game page: loading, picture size and zoom, touch, keyboard, saves
 - `src/worker.js` the Cloudflare Worker: serves those pages, keeps saves in KV, and corrects a few game files on the way out
+- `src/saves.txt` how saves are kept on the device and which copy wins; the Worker puts it into both pages
 - `src/sw.txt` the service worker that makes it work offline
 - `client/swa.js` repairs files in the browser as they arrive: Mystery's sound effects and scripts, and (`client/pictures.js`) pictures ScummVM can't draw. After changing either, run `node tools/make_sizes.mjs <folder with the original data/games>`
 
@@ -22,6 +23,15 @@ The web page around four old I Spy games, played in the browser with [ScummVM](h
 | Clicking a name on "Pick a Player" did nothing (Fantasy, Spooky, Mystery) | no `pointToLine()` | `tools/patch_list.py` |
 | Quitting or finishing a game led to ScummVM's own menu, with a Remove Game button | this build always goes back there | The page notices, saves, and goes to its own home page |
 | Taps near the edge missed, or everything stopped responding | ScummVM ignores presses over 1/4 second and gets stuck when the phone cancels a touch | The page turns touches into mouse presses itself, and keeps the picture off the screen edges |
+
+## Saves
+
+- Progress goes online while playing, when a game closes, and whenever the home page is opened. The home page says "All progress saved" or "Waiting for internet".
+- The online copy wins, except for files changed on this device since it last synced (played offline).
+- Before a new visit's first change (3 hours after the last one), before another device's changes, at least daily, and before going back, the Worker keeps a copy of what was there: `backup:<player>:<id>` in KV, listed in the player's own record. It keeps the newest 6 and the last one of each of the last 10 days played.
+- "Grown-ups: go back to an earlier save" at the bottom of the home page brings one back, for all games or one. That can be undone the same way.
+- `GET /api/backups/<player>`, `POST /api/restore/<player>` with `{"id": "...", "game": "ispyfantasy"}` (`game` is optional).
+- Tests: `npm test`.
 
 ## Working on it
 

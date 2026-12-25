@@ -1,0 +1,227 @@
+// Saves on this device, shared by the home page and the game page (the Worker puts this script into both).
+//
+// The engine keeps its config and saves in one IDBFS mount: IndexedDB database "/home/web_user", store FILE_DATA, key = absolute path,
+// value = {timestamp: Date, mode, contents: Uint8Array} (emscripten libidbfs.js). At mount it copies that DB into memory.
+// A second DB, "ispy-sync" (store "kv"), has "owner" ({key, name}: whose files are in the saves folder now) and, per player,
+// "user:<key>" = {name, synced: {file: hash} last confirmed on the server, at: the server's time of that, files: their saves while
+// somebody else owns the folder, or null}.
+// Policy: the server is the source of truth, except files changed here since the last confirmed sync (e.g. played offline): those win and
+// are pushed. Files never synced from this browser are pushed only when the server doesn't have them. "timestamps" (ScummVM
+// bookkeeping, rewritten on every save) is never synced.
+window.ispySaves = (function () {
+  var H = "/home/web_user", SAVES = H + "/saves", IDBV = 21, DIR_MODE = 16895, FILE_MODE = 33206, SKIP = { timestamps: 1 };
+  var X = {}, saveRange = window.IDBKeyRange && IDBKeyRange.bound(SAVES + "/", SAVES + "/\uffff");
+  var net = window.fetch.bind(window); // before the game page puts its own in place
+
+  function req2p(r) { return new Promise(function (res, rej) { r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); }
+  function tx2p(t) { return new Promise(function (res, rej) { t.oncomplete = function () { res(); }; t.onerror = t.onabort = function () { rej(t.error); }; }); }
+  function openDB(name, ver, upgrade) {
+    return new Promise(function (res, rej) {
+      var r = ver ? indexedDB.open(name, ver) : indexedDB.open(name);
+      r.onupgradeneeded = function () { upgrade(r.result, r.transaction); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+      r.onblocked = function () { rej(new Error("IndexedDB blocked")); };
+    });
+  }
+  X.openFS = function () { // same schema as IDBFS.getDB, so a fresh profile gets a DB the engine accepts
+    return openDB(H, IDBV, function (db, t) {
+      var st = db.objectStoreNames.contains("FILE_DATA") ? t.objectStore("FILE_DATA") : db.createObjectStore("FILE_DATA");
+      if (!st.indexNames.contains("timestamp")) st.createIndex("timestamp", "timestamp", { unique: false });
+    });
+  };
+  // the same, or null when no game has run in this browser yet (opening must not create it)
+  function openExistingFS() { return openDB(H, 0, function (db, t) { t.abort(); }).catch(function () { return null; }); }
+  X.openKV = function () { return openDB("ispy-sync", 1, function (db) { if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv"); }); };
+  X.kvGet = function (db, k) { return req2p(db.transaction("kv").objectStore("kv").get(k)); };
+  X.kvPut = function (db, k, v) { var t = db.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); return tx2p(t); };
+
+  var hash = X.hash = function (u8) { // FNV-1a 32 + length: change detection only
+    var h = 0x811c9dc5;
+    for (var i = 0; i < u8.length; i++) { h ^= u8[i]; h = Math.imul(h, 16777619); }
+    return u8.length + ":" + (h >>> 0).toString(16);
+  };
+  var hashes = X.hashes = function (files) { var o = {}; for (var n in files) o[n] = hash(files[n]); return o; };
+  function b64(u8) { var s = ""; for (var i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+  function unb64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  var count = X.count = function (o) { return Object.keys(o).length; };
+  // changes = files whose content differs from the synced hashes, plus null for synced files now gone
+  var diff = X.diff = function (files, synced, withDeletes) {
+    var ch = {}, n;
+    for (n in files) if (!synced || synced[n] !== hash(files[n])) ch[n] = files[n];
+    // every single file gone means this browser lost its storage, not that the player deleted everything
+    if (synced && withDeletes !== false && count(files)) for (n in synced) if (!(n in files)) ch[n] = null;
+    return ch;
+  };
+  // the server's answer {files: base64, updated} -> {files: bytes, at}
+  X.parse = function (j) {
+    var out = {};
+    for (var n in j.files || {}) if (!SKIP[n]) out[n] = unb64(j.files[n]);
+    return { files: out, at: j.updated || 0 };
+  };
+  X.pack = function (s) { var o = {}; for (var n in s.files) o[n] = b64(s.files[n]); return JSON.stringify({ files: o, updated: s.at }); };
+  // What this player should have (result), what the server still needs (changes), and what counts as synced once it has them.
+  X.merge = function (local, mine, server) {
+    var changes = diff(local, mine.synced, true), n;
+    // Cloudflare can hand out an answer up to a minute old, and one older than what we already know must not undo progress.
+    // Nothing at all online while we have saves: treat that as lost, and send them.
+    var none = !count(server.files) && count(local) > 0;
+    if (none || (mine.at && server.at < mine.at)) return { result: local, changes: none ? local : changes, synced: mine.synced || {}, at: mine.at || 0 };
+    if (!mine.synced) for (n in changes) if (n in server.files) delete changes[n]; // never synced here: server wins
+    var result = Object.assign({}, server.files);
+    for (n in changes) { if (changes[n] === null) delete result[n]; else result[n] = changes[n]; }
+    return { result: result, changes: changes, synced: hashes(server.files), at: server.at };
+  };
+
+  function device() { // tells the server when a different device takes over, so it keeps a backup first
+    try {
+      var d = localStorage.getItem("ispyDevice");
+      if (!d) { d = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem("ispyDevice", d); }
+      return d;
+    } catch (e) { return undefined; }
+  }
+  function timed(url, opts, ms) {
+    var ac = window.AbortController && new AbortController(), t = ac && setTimeout(function () { ac.abort(); }, ms);
+    if (ac) opts.signal = ac.signal;
+    return net(url, opts).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.ok) return j;
+        var e = new Error(j.error || "HTTP " + r.status); e.status = r.status; throw e;
+      });
+    }).finally(function () { clearTimeout(t); });
+  }
+  function url(kind, name) { return "/api/" + kind + "/" + encodeURIComponent(name); }
+  X.get = function (name) { return timed(url("saves", name), { cache: "no-store" }, 6000).then(X.parse); };
+  X.put = function (name, changes, keepalive) {
+    var o = {}; for (var n in changes) o[n] = changes[n] === null ? null : b64(changes[n]);
+    var b = JSON.stringify({ files: o, device: device() }), opts = { method: "PUT", headers: { "content-type": "application/json" }, body: b };
+    if (keepalive && b.length < 60000) opts.keepalive = true; // keepalive bodies are capped at 64 KiB
+    return timed(url("saves", name), opts, 15000);
+  };
+  X.backups = function (name) { return timed(url("backups", name), { cache: "no-store" }, 15000); };
+
+  // read and replace the saves folder inside the engine's IndexedDB (while the engine isn't running)
+  X.readSaves = function (fsdb) {
+    var out = {}, st = fsdb.transaction("FILE_DATA").objectStore("FILE_DATA");
+    return new Promise(function (res, rej) {
+      var c = st.openCursor(saveRange);
+      c.onerror = function () { rej(c.error); };
+      c.onsuccess = function () {
+        var cur = c.result;
+        if (!cur) return res(out);
+        var name = cur.key.slice(SAVES.length + 1), v = cur.value;
+        if (name.indexOf("/") < 0 && !SKIP[name] && v && v.contents) out[name] = new Uint8Array(v.contents);
+        cur.continue();
+      };
+    });
+  };
+  X.writeSaves = function (fsdb, files, dropIni) {
+    var t = fsdb.transaction("FILE_DATA", "readwrite"), st = t.objectStore("FILE_DATA"), now = new Date();
+    if (dropIni) st.delete(H + "/scummvm.ini");
+    st.delete(saveRange);
+    st.put({ timestamp: now, mode: DIR_MODE }, SAVES);
+    for (var n in files) st.put({ timestamp: now, mode: FILE_MODE, contents: files[n] }, SAVES + "/" + n);
+    return tx2p(t);
+  };
+
+  // ---- one at a time: a running game holds "ispy-game" (shared, so two games may run); the home page changes this device's
+  // saves only while nobody has it. Without navigator.locks (iOS before 15.4) the home page only sends, and never changes them.
+  X.gameRunning = function () {
+    if (!navigator.locks) return Promise.resolve();
+    return new Promise(function (res) {
+      setTimeout(res, 2000);
+      navigator.locks.request("ispy-game", { mode: "shared" }, function () { res(); return new Promise(function (done) { window.addEventListener("pagehide", done); }); }).catch(res);
+    });
+  };
+  function whenIdle(fn) { // fn(), or false when a game is open
+    if (!navigator.locks) return Promise.resolve(false);
+    return navigator.locks.request("ispy-game", { ifAvailable: true }, function (l) { return l ? fn() : false; });
+  }
+  X.gameOpen = function () { return navigator.locks ? whenIdle(function () { return true; }).then(function (ok) { return !ok; }) : Promise.resolve(false); };
+
+  // ---- the home page
+  // {rec, local} for a player: local is null when this browser has nothing of theirs
+  function readPlayer(kv, key) {
+    return Promise.all([X.kvGet(kv, "owner"), X.kvGet(kv, "user:" + key)]).then(function (r) {
+      var rec = r[1] || null, out = { rec: rec, owns: !!r[0] && r[0].key === key, local: rec && rec.files || null };
+      if (!out.owns) return out;
+      out.local = null;
+      return openExistingFS().then(function (fs) {
+        if (!fs) return out;
+        return X.readSaves(fs).then(function (f) { out.local = f; return out; }).finally(function () { fs.close(); });
+      });
+    });
+  }
+  function same(a, b) { var x = hashes(a), y = hashes(b); return count(x) === count(y) && Object.keys(x).every(function (n) { return x[n] === y[n]; }); }
+  // Put `files` on this device as this player's saves, unless a game is open or they changed since `was` was read.
+  function store(kv, key, name, was, files, synced, at) {
+    return whenIdle(function () {
+      return readPlayer(kv, key).then(function (p) {
+        if (!p.local || !same(p.local, was)) return false;
+        var rec = { name: p.rec && p.rec.name || name, synced: synced, at: at, files: null };
+        if (!p.owns) { rec.files = files; return X.kvPut(kv, "user:" + key, rec).then(function () { return true; }); }
+        // files first: if the page closes in between, the server's own files get sent back to it, which is harmless
+        return (same(files, was) ? Promise.resolve() : openExistingFS().then(function (fs) { return X.writeSaves(fs, files).finally(function () { fs.close(); }); }))
+          .then(function () { return X.kvPut(kv, "user:" + key, rec); }).then(function () { return true; });
+      });
+    });
+  }
+  function syncOne(kv, key, name) { // -> {state: saved | waiting | failed, server}
+    return readPlayer(kv, key).then(function (p) {
+      var mine = p.rec || { name: name, synced: null }, local = p.local || {};
+      if (p.rec) name = p.rec.name || name;
+      return X.get(name).then(function (server) {
+        if (!p.local) return { state: "saved", server: server };
+        var m = X.merge(local, mine, server);
+        return (count(m.changes) ? X.put(name, m.changes) : Promise.resolve(null)).then(function (put) {
+          var synced = Object.assign({}, m.synced), at = put && put.updated || m.at;
+          for (var n in m.changes) { if (m.changes[n] === null) delete synced[n]; else synced[n] = hash(m.changes[n]); }
+          return store(kv, key, name, local, m.result, synced, at).then(function (ok) {
+            if (ok || !mine.synced || !count(m.changes)) return;
+            // couldn't change this device's copy: at least remember what was sent, so it's never sent again over something newer
+            return X.kvGet(kv, "user:" + key).then(function (rec) {
+              if (!rec || !rec.synced) return;
+              for (var n in m.changes) { if (m.changes[n] === null) delete rec.synced[n]; else rec.synced[n] = hash(m.changes[n]); }
+              return X.kvPut(kv, "user:" + key, rec);
+            });
+          }).then(function () { return { state: "saved", sent: count(m.changes), server: { files: m.result, at: at } }; });
+        });
+      }).catch(function (e) {
+        // nothing unsent here means nothing to worry about, even without internet
+        var n = p.local ? count(diff(local, mine.synced, true)) : 0;
+        return { state: !n ? "saved" : e.status ? "failed" : "waiting", unsent: n, error: String(e) };
+      });
+    });
+  }
+  function withKV(fn) { return X.openKV().then(function (kv) { return Promise.resolve(fn(kv)).finally(function () { kv.close(); }); }); }
+  // Send this player's unsent progress and fetch what's newer online; then the same for anyone else who played on this device.
+  X.sync = function (name) {
+    var key = name.toLowerCase();
+    if (!window.indexedDB) return Promise.resolve({ state: "saved" });
+    return withKV(function (kv) { return syncOne(kv, key, name); });
+  };
+  X.syncOthers = function (name) {
+    var me = "user:" + name.toLowerCase();
+    return withKV(function (kv) {
+      return req2p(kv.transaction("kv").objectStore("kv").getAllKeys()).then(function (ks) {
+        return ks.filter(function (k) { return /^user:/.test(k) && k !== me; }).reduce(function (p, k) {
+          var key = k.slice(5);
+          return p.then(function () { return readPlayer(kv, key); }).then(function (o) {
+            if (o.rec && o.local && count(diff(o.local, o.rec.synced, true))) return syncOne(kv, key, o.rec.name || key);
+          });
+        }, Promise.resolve());
+      });
+    });
+  };
+  // Go back to a backup (all games, or one), here and online. Call sync() first, so the server has a copy of everything.
+  X.restore = function (name, id, game) {
+    var key = name.toLowerCase();
+    return timed(url("restore", name), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: id, game: game || undefined }) }, 20000).then(function (j) {
+      var server = X.parse(j);
+      return withKV(function (kv) {
+        return readPlayer(kv, key).then(function (p) { return p.local && store(kv, key, name, p.local, server.files, hashes(server.files), server.at); });
+      }).catch(function () {}).then(function () { return server; }); // if this part fails, the next game start fetches it
+    });
+  };
+  return X;
+})();

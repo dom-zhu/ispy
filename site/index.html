@@ -108,6 +108,23 @@ header p{margin:10px 0 0;font-size:18px;color:#d8e4ef}
 .note{padding:14px 18px;margin:0 0 22px;font-size:16px}
 .note b{color:var(--gold-deep)}
 .note svg{width:20px;height:20px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* --- is her progress saved online? */
+#sync{flex-basis:100%;font-size:15px;color:var(--ink-soft);min-height:1.45em}
+#sync::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:var(--edge)}
+#sync.saved::before{background:var(--leaf)}
+#sync.waiting::before,#sync.failed::before{background:var(--red)}
+dialog{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;padding:22px;color:var(--ink)}
+dialog::backdrop{background:rgba(15,28,45,.7)}
+dialog h2{margin:0 0 6px;font-size:24px;line-height:1.2}
+dialog p{margin:0 0 14px;color:var(--ink-soft);font-size:16px}
+#earlier-list label{display:flex;gap:12px;align-items:center;min-height:52px;padding:8px 12px;margin:0 0 8px;background:var(--card);border:2px solid var(--edge);border-radius:14px;cursor:pointer}
+#earlier-list label:has(:checked){border-color:var(--gold-deep);background:#fff}
+#earlier-list input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--gold-deep)}
+#earlier-list small{display:block;color:var(--ink-soft);font-size:14px}
+#earlier-w{display:block;margin:14px 0 0}
+#earlier-g{font:600 16px/1.2 var(--round);color:var(--ink);padding:10px;margin-left:6px;border:2px solid var(--edge);border-radius:12px;background:#fff;max-width:100%}
+dialog .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+footer .link{color:#b9cadb;font-size:13px;padding:14px 2px}
 footer{text-align:center;color:#b9cadb;font-size:13px;margin-top:34px}
 @media (max-width:520px){
   .wrap{padding-top:calc(18px + env(safe-area-inset-top))}
@@ -162,13 +179,25 @@ footer{text-align:center;color:#b9cadb;font-size:13px;margin-top:34px}
       <div class="hello panel">
         <h2 id=hello-h>Hi, <b id=who></b>! Pick a game</h2>
         <button class=link id=switch type=button>Not you? Switch player</button>
+        <div id=sync role=status></div>
       </div>
       <div class="note panel" id=note hidden></div>
       <div class=grid id=grid></div>
     </section>
   </main>
-  <footer>Your saved games follow your name to any device.</footer>
+  <footer>Your saved games follow your name to any device.<br><button class=link id=back type=button hidden>Grown-ups: go back to an earlier save</button></footer>
 </div>
+<dialog id=earlier class=panel aria-labelledby=earlier-h>
+  <h2 id=earlier-h>Go back to an earlier save</h2>
+  <p id=earlier-p></p>
+  <form id=earlier-f>
+    <div id=earlier-list role=radiogroup aria-label="Earlier saves"></div>
+    <label id=earlier-w hidden>Bring back <select id=earlier-g></select></label>
+    <div class=err id=earlier-e role=alert></div>
+    <div class=row><button class=btn id=earlier-go type=submit hidden>Go back to this save</button><button class=link id=earlier-x type=button>Close</button></div>
+  </form>
+</dialog>
+<!--saves-->
 <script>
 // ==== playing without internet ======================================================================
 // Each game can be saved on this device: every file it needs goes into the browser's file cache, where sw.js finds it. /offline.json
@@ -257,9 +286,13 @@ footer{text-align:center;color:#b9cadb;font-size:13px;margin-top:34px}
     var u = localStorage.getItem("ispyUser"); if (!u || !Object.keys(marks()).length) return; var k = "/api/saves/" + encodeURIComponent(u);
     fetch(k, { cache: "no-store" }).then(function (r) { if (r.ok) return caches.open("ispy-saves").then(function (c) { return c.put(k, r); }); }).catch(function () {});
   }
+  // the sync has just fetched them anyway
+  function keep(name, parsed) {
+    if (!Object.keys(marks()).length) return;
+    caches.open("ispy-saves").then(function (c) { return c.put("/api/saves/" + encodeURIComponent(name), new Response(ispySaves.pack(parsed), { headers: { "content-type": "application/json" } })); }).catch(function () {});
+  }
   var begun = false;
-  window.ispyOffline = { start: function () {
-    if (navigator.onLine) keepSaves();
+  window.ispyOffline = { keep: keep, start: function () {
     if (begun) return; begun = true; hint();
     navigator.serviceWorker.register("/sw.js").then(function () { return fetch("/offline.json"); }).then(function (r) { return r.json(); }).then(function (l) {
       list = l; return caches.open(FILES).then(function (c) { return c.keys(); });
@@ -350,7 +383,90 @@ footer{text-align:center;color:#b9cadb;font-size:13px;margin-top:34px}
       d.appendChild(card(g)); d.appendChild(o); grid.appendChild(d);
     });
     if (window.ispyOffline) ispyOffline.start();
+    $("back").hidden = !window.HTMLDialogElement;
+    $("sync").className = $("sync").textContent = ""; save();
   }
+
+  // ---- progress: send what was played without internet, and say whether everything is saved
+  var saving = null, retry = 0, wait = 0;
+  function say(cls, t) { $("sync").className = cls; $("sync").textContent = t; }
+  function save() { // -> the state: saved | waiting | failed
+    var n = lsGet("ispyUser"); if (!n || $("picker").hidden) return Promise.resolve();
+    if (saving) return saving.then(function (s) { return lsGet("ispyUser") === n ? s : save(); });
+    clearTimeout(retry);
+    if (!$("sync").textContent) say("", "Checking your progress…");
+    return saving = ispySaves.sync(n).catch(function (e) { return { state: "failed", error: String(e) }; }).then(function (r) {
+      saving = null; window.ispyLastSync = r;
+      if (lsGet("ispyUser") !== n) return save();
+      if (r.server && window.ispyOffline) ispyOffline.keep(n, r.server);
+      if (r.state === "saved") { wait = 0; say("saved", "All progress saved"); }
+      else {
+        say(r.state, r.state === "waiting" ? "Waiting for internet to save your progress" : "Couldn't save your progress yet. Trying again soon.");
+        wait = Math.min(wait ? wait * 2 : 5000, 300000); retry = setTimeout(save, wait);
+      }
+      if (r.server) ispySaves.syncOthers(n).catch(function () {});
+      return r.state;
+    });
+  }
+  function again() { wait = 0; if (document.visibilityState === "visible") save(); }
+  window.addEventListener("online", again); document.addEventListener("visibilitychange", again);
+  window.addEventListener("pageshow", function (e) { if (e.persisted) again(); });
+
+  // ---- going back to an earlier save
+  var list = null, busy = false;
+  function gameName(g) { var x = GAMES.filter(function (o) { return o.id === g; })[0]; return x ? x.name : "Other"; }
+  function when(ms) {
+    if (!ms) return "Unknown date";
+    var d = new Date(ms), day = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); }, ago = Math.round((day(new Date()) - day(d)) / 864e5);
+    return (ago === 0 ? "Today" : ago === 1 ? "Yesterday" : d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" })) + ", " + d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  }
+  function differ(b) { return Object.keys(Object.assign({}, b.games, list.games)).filter(function (g) { return b.games[g] !== list.games[g]; }); }
+  function chosen() { var c = document.querySelector("#earlier-list :checked"); return c && list.backups.filter(function (b) { return b.id === c.value; })[0]; }
+  function drawList() {
+    var box = $("earlier-list"); box.textContent = ""; $("earlier-w").hidden = $("earlier-go").hidden = true;
+    list.backups.forEach(function (b) {
+      var l = document.createElement("label"), i = document.createElement("input"), t = document.createElement("span"), s = document.createElement("small"), d = differ(b);
+      i.type = "radio"; i.name = "save"; i.value = b.id; i.disabled = !d.length; t.textContent = when(b.at);
+      s.textContent = d.length ? "Different from now: " + d.map(function (g) { return gameName(g).replace(/^I Spy /, ""); }).join(", ") : "Same as now";
+      i.onchange = function () {
+        var g = $("earlier-g"); g.textContent = ""; g.add(new Option("all games", ""));
+        if (d.length > 1) d.forEach(function (x) { if (x !== "other") g.add(new Option("only " + gameName(x), x)); });
+        $("earlier-w").hidden = d.length < 2; $("earlier-go").hidden = false;
+      };
+      t.appendChild(s); l.appendChild(i); l.appendChild(t); box.appendChild(l);
+    });
+  }
+  function openList(msg) {
+    var n = lsGet("ispyUser"), p = $("earlier-p"); $("earlier-list").textContent = ""; $("earlier-e").textContent = ""; $("earlier-w").hidden = $("earlier-go").hidden = true;
+    p.textContent = "Looking…"; if (!$("earlier").open) $("earlier").showModal();
+    // send this device's progress first, so there's a copy of everything before changing anything
+    return save().then(function (s) {
+      if (s !== "saved" || !navigator.onLine) throw new Error("offline");
+      return ispySaves.backups(n);
+    }).then(function (j) {
+      list = j;
+      p.textContent = msg || (j.backups.length ? "Choose how " + n + "'s games should be. Nothing is lost: how things are now is kept in this list too." : "Nothing here for " + n + " yet. A copy is kept each time " + n + " comes back to play.");
+      drawList();
+    }).catch(function () { p.textContent = "This needs internet. Try again when you're connected."; });
+  }
+  $("back").onclick = function () { openList(); };
+  $("earlier-x").onclick = function () { $("earlier").close(); };
+  $("earlier-f").addEventListener("submit", function (e) {
+    e.preventDefault(); var b = chosen(), n = lsGet("ispyUser"), g = $("earlier-g").value, err = $("earlier-e"); if (!b || busy) return;
+    var what = g ? gameName(g) : "all games";
+    var at = when(b.at).replace(/^(Today|Yesterday|Unknown)/, function (w) { return w.toLowerCase(); });
+    if (!confirm("Go back to the save from " + at.replace("unknown", "an unknown") + " for " + what + "?")) return;
+    busy = true; $("earlier-go").disabled = true; err.textContent = "";
+    ispySaves.gameOpen().then(function (open) {
+      if (open) throw new Error("open");
+      return ispySaves.restore(n, b.id, g);
+    }).then(function (server) {
+      if (window.ispyOffline) ispyOffline.keep(n, server);
+      return openList("Done. " + n + " now has the save from " + at.replace("unknown", "an unknown") + " for " + what + ". To undo it, choose the newest save below.");
+    }, function (x) {
+      err.textContent = x.message === "open" ? "Close the game in the other tab first." : x.status === 404 ? "That save isn't there any more." : "That didn't work, and nothing was changed. Check the internet and try again.";
+    }).then(function () { busy = false; $("earlier-go").disabled = false; });
+  });
   $("login-form").addEventListener("submit", function (e) { e.preventDefault(); login($("name").value); });
   $("switch").addEventListener("click", function () { lsSet("ispyUser", null); showLogin(); });
 

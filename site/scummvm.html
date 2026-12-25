@@ -73,6 +73,7 @@ html,body{overscroll-behavior:none;touch-action:none;-webkit-user-select:none;us
 <div id=ispy-leave role=dialog aria-label="Leave the game?" hidden><div>Stop playing and see all games?<br><button type=button id=ispy-stay>Keep playing</button><button type=button id=ispy-go2>All games</button></div></div>
 <input id=ispy-kbdin type=text autocomplete=off autocorrect=off autocapitalize=off spellcheck=false enterkeyhint=done
   aria-hidden=true tabindex=-1>
+<!--saves-->
 <script>
 (function () {
   var CFGVER = "5", BUILD = "620a4601db", GAMES = {"ispytreasure": {"name": "I Spy Treasure Hunt", "preload": [["scummvm.wasm", 15208565, 1], ["/data/fonts.dat", 6449829, 1], ["/data/classicmacfonts.dat", 626103, 1], ["/data/macgui.dat", 65656, 1], ["/data/games/ispytreasure/DATA/ISPYMAIN6.dxr", 39757557, 1], ["/data/games/ispytreasure/xn--Icon-ja6e", 20224, 0], ["/data/games/ispytreasure/DATA/casts/BHP.cxt", 1163505, 1], ["/data/games/ispytreasure/DATA/casts/EXTERNAL.cxt", 1302, 1], ["/data/games/ispytreasure/DATA/casts/bump.cxt", 2124524, 0], ["/data/games/ispytreasure/DATA/casts/SIGNIN.cxt", 584975, 0], ["/data/games/ispytreasure/DATA/AIFF/SIGNIN/SI_WELCOME.aif", 291178, 0]]}, "ispyspooky": {"name": "I Spy Spooky Mansion Deluxe", "preload": [["scummvm.wasm", 15208565, 1], ["/data/fonts.dat", 6449829, 1], ["/data/classicmacfonts.dat", 626103, 1], ["/data/macgui.dat", 65656, 1], ["/data/games/ispyspooky/DATA/ISPYMAIN8.dxr", 44785900, 1], ["/data/games/ispyspooky/DATA/CASTS/BHP.cxt", 976903, 1], ["/data/games/ispyspooky/DATA/CASTS/EXTERNAL.cxt", 1726, 1], ["/data/games/ispyspooky/DATA/EXTERNAL.cxt", 1726, 0], ["/data/games/ispyspooky/DATA/CASTS/SIGNIN.cxt", 1301509, 0]]}, "ispyfantasy": {"name": "I Spy Fantasy", "preload": [["scummvm.wasm", 15208565, 1], ["/data/fonts.dat", 6449829, 1], ["/data/classicmacfonts.dat", 626103, 1], ["/data/macgui.dat", 65656, 1], ["/data/games/ispyfantasy/DATA/ISPYMAIN7.dxr", 12264244, 1], ["/data/games/ispyfantasy/DATA/CASTS/BHP.cxt", 891393, 1], ["/data/games/ispyfantasy/DATA/CASTS/EXTERNAL.cxt", 1574, 1], ["/data/games/ispyfantasy/DATA/CASTS/SIGNIN.cxt", 964106, 0]]}, "ispymystery": {"name": "I Spy Mystery", "preload": [["scummvm.wasm", 15208565, 1], ["/data/fonts.dat", 6449829, 1], ["/data/classicmacfonts.dat", 626103, 1], ["/data/macgui.dat", 65656, 1], ["/data/games/ispymystery/DATA/ISPYMAIN9.dcr", 25653207, 1], ["/data/games/ispymystery/DATA/CASTS/CODE.cct", 231456, 1], ["/data/games/ispymystery/DATA/CASTS/EXTERNAL.cct", 601, 1], ["/data/games/ispymystery/DATA/DEFAULT.cct", 4194, 0], ["/data/games/ispymystery/DATA/CASTS/DEFAULT.cct", 4368, 0]]}}, SPLIT = {"/data/games/ispytreasure/DATA/ISPYMAIN6.dxr": [2, 20971520], "/data/games/ispymystery/DATA/ISPYMAIN9.dcr": [2, 20971520], "/data/games/ispymystery/DATA/CASTS/ISPYMAIN9.dcr": [2, 20971520], "/data/games/ispyspooky/DATA/ISPYMAIN8.dxr": [3, 20971520], "/data/games/ispyfantasy/DATA/CASTS/S.cxt": [3, 20971520], "/data/games/ispyfantasy/DATA/CASTS/D.cxt": [3, 20971520], "/data/games/ispyfantasy/DATA/CASTS/B.cxt": [3, 20971520]}, H = "/home/web_user";
@@ -452,81 +453,10 @@ html,body{overscroll-behavior:none;touch-action:none;-webkit-user-select:none;us
   })();
 
   // ==== save sync ===================================================================================
-  // The engine keeps its config and saves in one IDBFS mount: IndexedDB database "/home/web_user", store
-  // FILE_DATA, key = absolute path, value = {timestamp: Date, mode, contents: Uint8Array} (emscripten libidbfs.js).
-  // At mount it copies that DB into memory, so files written to the DB before scummvm.js loads are what it sees.
-  // A second DB, "ispy-sync" (store "kv"), remembers per player: the hashes of the files last confirmed on the
-  // server ("synced"), and a stash of their files while another player owns the saves folder in this browser.
-  // Policy: the server is the source of truth, except files changed locally since the last confirmed sync
-  // (e.g. played offline): those win and are pushed. Files never synced from this browser are pushed when the
-  // server doesn't have them. "timestamps" (ScummVM bookkeeping, rewritten on every save) is never synced.
-  var SAVES = H + "/saves", API = "/api/saves/" + encodeURIComponent(USER), ME = USER.toLowerCase();
-  var IDBV = 21, DIR_MODE = 16895, FILE_MODE = 33206, PUSH_WAIT = 30000, POLL = 5000;
-  var SKIP = { timestamps: 1 };
-  var saveRange = window.IDBKeyRange && IDBKeyRange.bound(SAVES + "/", SAVES + "/￿");
-
-  function req2p(r) { return new Promise(function (res, rej) { r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); }
-  function tx2p(t) { return new Promise(function (res, rej) { t.oncomplete = function () { res(); }; t.onerror = t.onabort = function () { rej(t.error); }; }); }
-  function openDB(name, ver, upgrade) {
-    return new Promise(function (res, rej) {
-      var r = indexedDB.open(name, ver);
-      r.onupgradeneeded = function () { upgrade(r.result, r.transaction); };
-      r.onsuccess = function () { res(r.result); };
-      r.onerror = function () { rej(r.error); };
-      r.onblocked = function () { rej(new Error("IndexedDB blocked")); };
-    });
-  }
-  function openFS() { // same schema as IDBFS.getDB, so a fresh profile gets a DB the engine accepts
-    return openDB(H, IDBV, function (db, t) {
-      var st = db.objectStoreNames.contains("FILE_DATA") ? t.objectStore("FILE_DATA") : db.createObjectStore("FILE_DATA");
-      if (!st.indexNames.contains("timestamp")) st.createIndex("timestamp", "timestamp", { unique: false });
-    });
-  }
-  function openKV() { return openDB("ispy-sync", 1, function (db) { if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv"); }); }
-  function kvGet(db, k) { return req2p(db.transaction("kv").objectStore("kv").get(k)); }
-  function kvPut(db, k, v) { var t = db.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); return tx2p(t); }
-
-  function hash(u8) { // FNV-1a 32 + length: change detection only
-    var h = 0x811c9dc5;
-    for (var i = 0; i < u8.length; i++) { h ^= u8[i]; h = Math.imul(h, 16777619); }
-    return u8.length + ":" + (h >>> 0).toString(16);
-  }
-  function hashes(files) { var o = {}; for (var n in files) o[n] = hash(files[n]); return o; }
-  function b64(u8) { var s = ""; for (var i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
-  function unb64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
-  // changes = files whose content differs from the synced hashes, plus null for synced files now gone
-  function diff(files, synced, withDeletes) {
-    var ch = {}, n;
-    for (n in files) if (!synced || synced[n] !== hash(files[n])) ch[n] = files[n];
-    if (synced && withDeletes !== false) for (n in synced) if (!(n in files)) ch[n] = null;
-    return ch;
-  }
-  function count(o) { return Object.keys(o).length; }
-  function body(changes) { var o = {}; for (var n in changes) o[n] = changes[n] === null ? null : b64(changes[n]); return JSON.stringify({ files: o }); }
-
-  function timed(url, opts, ms) {
-    var ac = window.AbortController && new AbortController(), t = ac && setTimeout(function () { ac.abort(); }, ms);
-    if (ac) opts.signal = ac.signal;
-    return realFetch(url, opts).finally(function () { clearTimeout(t); });
-  }
-  function apiGet(url) {
-    return timed(url || API, { cache: "no-store" }, 6000).then(function (r) {
-      if (!r.ok) throw new Error("GET saves: HTTP " + r.status);
-      return r.json();
-    }).then(function (j) {
-      var out = {};
-      for (var n in j.files || {}) if (!SKIP[n]) out[n] = unb64(j.files[n]);
-      return out;
-    });
-  }
-  function apiPut(changes, url, keepalive) {
-    var b = body(changes), opts = { method: "PUT", headers: { "content-type": "application/json" }, body: b };
-    if (keepalive && b.length < 60000) opts.keepalive = true; // keepalive bodies are capped at 64 KiB
-    return timed(url || API, opts, 15000).then(function (r) {
-      if (!r.ok) throw new Error("PUT saves: HTTP " + r.status);
-      return r.json();
-    });
-  }
+  // How saves are stored and which copy wins: see src/saves.txt (window.ispySaves), shared with the home page.
+  var S = window.ispySaves, API = "/api/saves/" + encodeURIComponent(USER), ME = USER.toLowerCase(), SAVES = H + "/saves";
+  var PUSH_WAIT = 30000, POLL = 5000, SKIP = { timestamps: 1 };
+  var kvGet = S.kvGet, kvPut = S.kvPut, hash = S.hash, hashes = S.hashes, diff = S.diff, count = S.count;
 
   // stored scummvm.ini (or "" when none): the engine only writes the shipped one when this is missing
   function readIni(fsdb) {
@@ -556,59 +486,33 @@ html,body{overscroll-behavior:none;touch-action:none;-webkit-user-select:none;us
     return Object.keys(want).some(function (k) { return k !== "description" && have[k] !== want[k]; });
   }
 
-  // read and replace the saves folder inside the engine's IndexedDB (before the engine has mounted it)
-  function readSaves(fsdb) {
-    var out = {}, st = fsdb.transaction("FILE_DATA").objectStore("FILE_DATA");
-    return new Promise(function (res, rej) {
-      var c = st.openCursor(saveRange);
-      c.onerror = function () { rej(c.error); };
-      c.onsuccess = function () {
-        var cur = c.result;
-        if (!cur) return res(out);
-        var name = cur.key.slice(SAVES.length + 1), v = cur.value;
-        if (name.indexOf("/") < 0 && !SKIP[name] && v && v.contents) out[name] = new Uint8Array(v.contents);
-        cur.continue();
-      };
-    });
-  }
-  function writeSaves(fsdb, files, dropIni) {
-    var t = fsdb.transaction("FILE_DATA", "readwrite"), st = t.objectStore("FILE_DATA"), now = new Date();
-    if (dropIni) st.delete(H + "/scummvm.ini");
-    st.delete(saveRange);
-    st.put({ timestamp: now, mode: DIR_MODE }, SAVES);
-    for (var n in files) st.put({ timestamp: now, mode: FILE_MODE, contents: files[n] }, SAVES + "/" + n);
-    return tx2p(t);
-  }
-
-  var sync = { user: USER, synced: undefined, online: null, pushing: false, dirtySince: 0, nextTry: 0, backoff: PUSH_WAIT,
+  var sync = { user: USER, synced: undefined, at: 0, online: null, pushing: false, dirtySince: 0, nextTry: 0, backoff: PUSH_WAIT,
     pushes: 0, lastError: null, kv: null };
   window.ispySync = sync;
-  function saveState() { if (sync.kv) kvPut(sync.kv, "user:" + ME, { name: USER, synced: sync.synced || null }).catch(function () {}); }
+  function saveState() { if (sync.kv) kvPut(sync.kv, "user:" + ME, { name: USER, synced: sync.synced || null, at: sync.at }).catch(function () {}); }
 
   var cfgReset = (function () {
     var keep = /[?&]keepconfig/.test(location.search);
     return !keep && lsGet("ispyCfgVer") !== CFGVER;
   })();
-  var serverP = apiGet().then(function (f) { sync.online = true; return f; }, function (e) { sync.online = false; sync.lastError = String(e); return null; });
+  var serverP = S.get(USER).then(function (f) { sync.online = true; return f; }, function (e) { sync.online = false; sync.lastError = String(e); return null; });
   // the home page keeps a copy of each player's saves (cache "ispy-saves") for a first start on this device without internet
   function keptSaves() {
     if (!window.caches) return Promise.resolve(null);
     return caches.open("ispy-saves").then(function (c) { return c.match(API); }).then(function (r) { return r && r.json(); }).then(function (j) {
-      if (!j) return null; var out = {};
-      for (var n in j.files || {}) if (!SKIP[n]) out[n] = unb64(j.files[n]);
-      return out;
+      return j ? S.parse(j) : null;
     }).catch(function () { return null; });
   }
 
   // Runs before scummvm.js is loaded. Never rejects: on any failure the engine boots with what's in IndexedDB.
-  var prep = (window.indexedDB ? Promise.all([openFS(), openKV()]) : Promise.reject(new Error("no IndexedDB"))).then(function (dbs) {
+  var prep = (window.indexedDB ? S.gameRunning().then(function () { return Promise.all([S.openFS(), S.openKV()]); }) : Promise.reject(new Error("no IndexedDB"))).then(function (dbs) {
     var fsdb = dbs[0], kv = dbs[1];
     sync.kv = kv;
     var iniCheck = cfgReset || /[?&]keepconfig/.test(location.search) ? Promise.resolve() : Promise.all([readIni(fsdb), realFetch("scummvm.ini", { cache: "no-cache" })
       .then(function (r) { return r.ok ? r.text() : ""; })]).then(function (r) {
       if (r[0] && iniStale(r[0], r[1])) { cfgReset = true; mark("stored scummvm.ini is out of date for " + GAME + ": reset"); }
     }).catch(function (e) { mark("ini check failed: " + e); });
-    return Promise.all([readSaves(fsdb), kvGet(kv, "owner"), kvGet(kv, "user:" + ME), iniCheck]).then(function (r) {
+    return Promise.all([S.readSaves(fsdb), kvGet(kv, "owner"), kvGet(kv, "user:" + ME), iniCheck]).then(function (r) {
       var cur = r[0], owner = r[1], mine = r[2] || { name: USER, synced: null, files: null };
       var local;
       if (!owner || owner.key === ME) {
@@ -622,8 +526,8 @@ html,body{overscroll-behavior:none;touch-action:none;-webkit-user-select:none;us
           var ch = diff(cur, prev.synced, true);
           var stashed = kvPut(kv, "user:" + owner.key, prev);
           if (count(ch)) {
-            apiPut(ch, "/api/saves/" + encodeURIComponent(prev.name)).then(function () {
-              prev.synced = hashes(cur); return kvPut(kv, "user:" + owner.key, prev);
+            S.put(prev.name, ch).then(function (j) {
+              prev.synced = hashes(cur); prev.at = j.updated || prev.at; return kvPut(kv, "user:" + owner.key, prev);
             }).catch(function (e) { mark("sync: couldn't push " + prev.name + "'s saves yet: " + e); });
           }
           return stashed.then(function () { return [local, mine]; });
@@ -636,24 +540,21 @@ html,body{overscroll-behavior:none;touch-action:none;-webkit-user-select:none;us
         return server || mine.synced || count(local) ? server : keptSaves();
       }).then(function (server) {
         var result, changes = {};
-        sync.synced = mine.synced || null;
+        sync.synced = mine.synced || null; sync.at = mine.at || 0;
         if (server) {
-          changes = diff(local, mine.synced, true);
-          if (!mine.synced) for (var n in changes) if (n in server) delete changes[n]; // never synced here: server wins
-          result = Object.assign({}, server);
-          for (n in changes) { if (changes[n] === null) delete result[n]; else result[n] = changes[n]; }
-          sync.synced = hashes(server);
-          mark("sync: " + count(server) + " save file(s) from " + (sync.online ? "server" : "the copy on this device") + (count(changes) ? ", " + count(changes) + " local change(s) to push" : ""));
+          var m = S.merge(local, mine, server);
+          changes = m.changes; result = m.result; sync.synced = m.synced; sync.at = m.at;
+          mark("sync: " + count(server.files) + " save file(s) from " + (sync.online ? "server" : "the copy on this device") + (count(changes) ? ", " + count(changes) + " local change(s) to push" : ""));
         } else {
           result = local;
           mark("sync: server unreachable (" + sync.lastError + "), playing on the local copy");
         }
-        return writeSaves(fsdb, result, cfgReset).then(function () {
+        return S.writeSaves(fsdb, result, cfgReset).then(function () {
           if (cfgReset) lsSet("ispyCfgVer", CFGVER);
           fsdb.close();
           return kvPut(kv, "owner", { key: ME, name: USER });
         }).then(function () {
-          return kvPut(kv, "user:" + ME, { name: USER, synced: sync.synced, files: null });
+          return kvPut(kv, "user:" + ME, { name: USER, synced: sync.synced, at: sync.at, files: null });
         }).then(function () {
           if (server && sync.online && count(changes)) push(changes, false);
         });
@@ -678,7 +579,8 @@ html,body{overscroll-behavior:none;touch-action:none;-webkit-user-select:none;us
     if (sync.pushing && !keepalive) return Promise.resolve(false);
     if (!keepalive) sync.pushing = true;
     var hs = {}; for (var n in changes) hs[n] = changes[n] === null ? null : hash(changes[n]);
-    return apiPut(changes, null, keepalive).then(function () {
+    return S.put(USER, changes, keepalive).then(function (j) {
+      sync.at = j.updated || sync.at;
       sync.synced = sync.synced || {};
       for (var n in hs) { if (hs[n] === null) delete sync.synced[n]; else sync.synced[n] = hs[n]; }
       sync.online = true; sync.pushes++; sync.backoff = PUSH_WAIT; sync.lastError = null;
@@ -713,6 +615,8 @@ html,body{overscroll-behavior:none;touch-action:none;-webkit-user-select:none;us
     if (ch && count(ch)) push(ch, true);
   }
   window.addEventListener("pagehide", onHide);
+  // brought back from the browser's memory (Back/Forward): the saves may have moved on since, so start afresh
+  window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); });
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") onHide(); else { sync.nextTry = 0; tick(true); } });
   window.addEventListener("online", function () { sync.nextTry = 0; tick(true); });
 
